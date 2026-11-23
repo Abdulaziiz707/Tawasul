@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تواصل | قفاز ذكي لترجمة لغة الإشارة</title>
+<meta name="description" content="مشروع تواصل: قفاز ذكي ونموذج أولي بالكاميرا يترجم لغة الإشارة إلى صوت عربي.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#14212b; --muted:#5b6b78; --line:#e3e7ec;
+    --brand:#0f766e; --brand-2:#14b8a6; --brand-soft:#e6f6f4; --warn:#b45309; --warn-soft:#fff7e6;
+    --bad:#b91c1c; --good:#15803d; --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:var(--ink);line-height:1.8}
+  a{color:var(--brand)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 20px}
+  nav{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:18px;height:60px;overflow-x:auto;white-space:nowrap}
+  nav .logo{font-weight:700;color:var(--brand);font-size:20px;text-decoration:none;margin-left:auto}
+  nav a.l{color:var(--muted);text-decoration:none;font-size:15px}
+  nav a.l:hover{color:var(--brand)}
+  header.hero{background:linear-gradient(135deg,#0f766e,#115e59 60%,#134e4a);color:#fff;padding:64px 0 56px}
+  .hero h1{font-size:clamp(30px,5vw,48px);margin:0 0 10px;line-height:1.3}
+  .hero p{font-size:clamp(16px,2.2vw,20px);max-width:720px;opacity:.95;margin:0 0 22px}
+  .tag{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);padding:4px 12px;border-radius:999px;font-size:13px;margin-bottom:16px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer;text-decoration:none;transition:.15s}
+  .btn.primary{background:var(--brand);color:#fff}
+  .btn.primary:hover{background:#0b5f58}
+  .btn.light{background:#fff;color:var(--brand)}
+  .btn.ghost{background:transparent;color:var(--brand);border:1.5px solid var(--brand)}
+  .btn.danger{background:transparent;color:var(--bad);border:1.5px solid #f3c2c2}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.big{font-size:18px;padding:14px 26px}
+  section{padding:56px 0}
+  section h2{font-size:clamp(24px,3.4vw,32px);margin:0 0 6px}
+  section .lead{color:var(--muted);margin:0 0 26px;max-width:760px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .grid{display:grid;gap:16px}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .card h3{margin:0 0 6px;font-size:18px}
+  .card p{margin:0;color:var(--muted)}
+  .icon{width:42px;height:42px;border-radius:12px;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px}
+  .note{background:var(--warn-soft);border:1px solid #f5d9a8;color:#7a4a06;border-radius:12px;padding:10px 14px;font-size:14px}
+  table{width:100%;border-collapse:collapse;background:var(--card);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line)}
+  th,td{padding:11px 14px;text-align:right;border-bottom:1px solid var(--line);font-size:15px}
+  th{background:#f0f3f5;font-weight:600}
+  tr:last-child td{border-bottom:0}
+  .yes{color:var(--good);font-weight:600}.no{color:var(--bad);font-weight:600}.mid{color:var(--warn);font-weight:600}
+  /* demo */
+  .demo{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
+  @media (max-width:880px){.demo{grid-template-columns:1fr}}
+  .stage{position:relative;background:#0b1418;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3}
+  .stage video,.stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+  .stage .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;padding:20px;gap:12px}
+  .stage .count{font-size:96px;font-weight:700;text-shadow:0 4px 20px rgba(0,0,0,.5)}
+  .stage .rec{position:absolute;top:12px;right:12px;background:#dc2626;color:#fff;font-size:13px;padding:3px 10px;border-radius:999px;display:none}
+  .status{font-size:14px;color:var(--muted);margin-top:8px;min-height:24px}
+  .tabs{display:flex;gap:6px;background:#eef1f4;padding:5px;border-radius:12px;margin-bottom:14px}
+  .tabs button{flex:1;border:0;background:transparent;padding:9px;border-radius:9px;font:inherit;font-weight:600;color:var(--muted);cursor:pointer}
+  .tabs button.on{background:#fff;color:var(--brand);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .pane{display:none}.pane.on{display:block}
+  .result{font-size:34px;font-weight:700;color:var(--brand);min-height:52px;text-align:center}
+  .conf{text-align:center;color:var(--muted);font-size:14px;min-height:22px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font:inherit;cursor:pointer}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chat{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:4px;margin-top:12px}
+  .bub{max-width:85%;padding:8px 14px;border-radius:14px;font-size:15px}
+  .bub small{display:block;font-size:11px;opacity:.75}
+  .bub.sign{background:var(--brand);color:#fff;align-self:flex-start;border-bottom-right-radius:4px}
+  .bub.voice{background:#eef1f4;align-self:flex-end;border-bottom-left-radius:4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  select,input[type=text],input[type=number]{font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+  .counts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .counts span{background:#f0f3f5;border-radius:8px;padding:3px 10px;font-size:13px}
+  .counts span.ok{background:var(--brand-soft);color:var(--brand)}
+  .small{font-size:13px;color:var(--muted)}
+  hr.sep{border:0;border-top:1px solid var(--line);margin:16px 0}
+  /* glove sim */
+  .sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+  @media (max-width:760px){.sim{grid-template-columns:1fr}}
+  .slider{display:grid;grid-template-columns:70px 1fr 44px;gap:10px;align-items:center;margin-bottom:6px}
+  .slider input{width:100%;accent-color:var(--brand)}
+  .bar{height:10px;background:#eef1f4;border-radius:999px;overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--brand-2)}
+  .phase{position:relative;padding-right:20px;border-right:3px solid var(--brand-soft)}
+  .phase.now{border-right-color:var(--brand)}
+  .video-box{aspect-ratio:16/9;background:#0b1418;border-radius:var(--radius);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#cbd5e1;text-align:center;padding:20px}
+  .video-box iframe,.video-box video{width:100%;height:100%;border:0}
+  .kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+  .kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
+  .kpi b{display:block;font-size:28px;color:var(--brand)}
+  footer{background:#0b1418;color:#cbd5e1;padding:30px 0;font-size:14px}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#top">تواصل</a>
+    <a class="l" href="#try">جرّب النموذج</a>
+    <a class="l" href="#glove">محاكاة القفاز</a>
+    <a class="l" href="#video">الفيديو</a>
+    <a class="l" href="#results">نتائج الاختبار</a>
+    <a class="l" href="#value">القيمة المضافة</a>
+    <a class="l" href="#features">ما يميزنا</a>
+    <a class="l" href="#cost">الجدوى الاقتصادية</a>
+    <a class="l" href="#roadmap">الحالي والمستهدف</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <span class="tag" id="eventTag">هاكاثون رواد التقنية 2026 · فرع الابتكارات التقنية والذكاء الاصطناعي</span>
+    <h1>تواصل: من الإشارة إلى صوت عربي</h1>
+    <p>قفاز ذكي يترجم لغة الإشارة إلى صوت عربي مسموع، ويحوّل كلام الطرف الآخر إلى نص مكتوب، ليصبح الحوار بين الأصم والسامع متكاملًا. هذه الصفحة تعرض النموذج الأولي بالكاميرا ومحاكاة القفاز.</p>
+    <div class="row">
+      <a class="btn light big" href="#try">جرّب النموذج الآن</a>
+      <a class="btn ghost big" style="color:#fff;border-color:rgba(255,255,255,.6)" href="#video">شاهد الفيديو</a>
+    </div>
+  </div>
+</header>
+
+<!-- ============ المشكلة والحل ============ -->
+<section>
+  <div class="wrap grid g2">
+    <div class="card">
+      <div class="icon">!</div>
+      <h3>المشكلة</h3>
+      <p>يواجه الصم وضعاف السمع صعوبة في التواصل مع من لا يعرف لغة الإشارة، خصوصًا في المستشفيات والدوائر الحكومية ومراكز الخدمة، وهذا يؤدي إلى سوء الفهم وتأخر الخدمة والاعتماد على مترجم في كل موقف.</p>
+    </div>
+    <div class="card">
+      <div class="icon">✓</div>
+      <h3>الحل</h3>
+      <p>قفاز منخفض التكلفة فيه حساسات انحناء للأصابع وحساس حركة، يرسل القراءات بالبلوتوث إلى تطبيق جوال يتعرف على الإشارة بالذكاء الاصطناعي وينطقها بالعربي دون إنترنت. نبدأ بنموذج أولي بالكاميرا للتحقق من الفكرة، ثم ننتقل إلى القفاز.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ جرّب النموذج ============ -->
+<section id="try" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>جرّب النموذج الأولي</h2>
+    <p class="lead">شغّل الكاميرا، اضغط «ابدأ الإشارة» وأدِّ إحدى الإشارات المدرّبة، وسيتعرف عليها النموذج وينطقها. يعمل التعرف داخل المتصفح على جهازك، ولا تُرفع أي صورة إلى أي خادم.</p>
+
+    <div class="demo">
+      <div>
+        <div class="stage" id="stage">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas"></canvas>
+          <span class="rec" id="recDot">● تسجيل</span>
+          <div class="overlay" id="overlay">
+            <div style="font-size:18px">الكاميرا متوقفة</div>
+            <button class="btn light" id="startCam">شغّل الكاميرا</button>
+            <div class="small" style="color:#94a3b8">يحتاج النموذج تحميل ملفات التعرف على اليد أول مرة (اتصال إنترنت).</div>
+          </div>
+        </div>
+        <div class="status" id="status"></div>
+      </div>
+
+      <div class="card">
+        <div class="tabs">
+          <button class="on" data-pane="pTranslate">ترجمة</button>
+          <button data-pane="pTeach">تعليم الإشارات</button>
+          <button data-pane="pTest">اختبار الدقة</button>
+        </div>
+
+        <!-- ترجمة -->
+        <div class="pane on" id="pTranslate">
+          <div class="result" id="result">—</div>
+          <div class="conf" id="conf">اضغط «ابدأ الإشارة» (أو زر المسافة)</div>
+          <div class="chips" id="choices"></div>
+          <div class="row" style="justify-content:center">
+            <button class="btn primary big" id="signBtn" disabled>ابدأ الإشارة</button>
+            <button class="btn ghost" id="micBtn" title="يحوّل كلام الشخص السامع إلى نص">🎤 كلام السامع</button>
+          </div>
+          <div class="chat" id="chat"></div>
+          <p class="small" id="vocab"></p>
+        </div>
+
+        <!-- تعليم -->
+        <div class="pane" id="pTeach">
+          <p class="small" style="margin-top:0">اختر كلمة، ثم اضغط «سجّل عينة» وأدِّ الإشارة بعد العد التنازلي. سجّل 8 إلى 10 عينات لكل كلمة، ويُفضّل من أكثر من شخص وبإضاءات مختلفة.</p>
+          <div class="row">
+            <select id="wordSel"></select>
+            <button class="btn primary" id="recBtn" disabled>سجّل عينة</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <input type="text" id="newWord" placeholder="أضف كلمة جديدة" style="flex:1;min-width:140px">
+            <button class="btn ghost" id="addWord">إضافة</button>
+          </div>
+          <div class="counts" id="counts"></div>
+          <hr class="sep">
+          <div class="row">
+            <label class="small">مدة الإشارة:
+              <select id="durSel">
+                <option value="1000">1 ثانية</option>
+                <option value="1500" selected>1.5 ثانية</option>
+                <option value="2000">2 ثانية</option>
+                <option value="2500">2.5 ثانية</option>
+              </select>
+            </label>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="btn ghost" id="exportBtn">تنزيل العينات (samples.json)</button>
+            <label class="btn ghost" style="margin:0">استيراد عينات<input type="file" id="importFile" accept=".json" hidden></label>
+            <button class="btn danger" id="delWord">حذف عينات الكلمة</button>
+            <button class="btn danger" id="clearAll">حذف الكل</button>
+          </div>
+        </div>
+
+        <!-- اختبار -->
+        <div class="pane" id="pTest">
+          <p class="small" style="margin-top:0">يطلب منك النموذج إشارات بترتيب عشوائي ويسجل هل تعرّف عليها صح. النتائج تظهر في قسم «نتائج الاختبار» ويمكن تنزيلها.</p>
+          <div class="row">
+            <label class="small">عدد المحاولات لكل كلمة:
+              <input type="number" id="reps" value="5" min="1" max="50" style="width:80px">
+            </label>
+            <button class="btn primary" id="testStart" disabled>ابدأ الاختبار</button>
+          </div>
+          <div id="testBox" class="hidden" style="margin-top:14px;text-align:center">
+            <div class="small" id="testProg"></div>
+            <div style="font-size:15px;color:var(--muted)">الإشارة المطلوبة:</div>
+            <div class="result" id="testWord"></div>
+            <div class="conf" id="testLast"></div>
+            <div class="row" style="justify-content:center">
+              <button class="btn primary big" id="testNext">ابدأ الإشارة</button>
+              <button class="btn danger" id="testStop">إنهاء</button>
+            </div>
+          </div>
+          <hr class="sep">
+          <div class="row">
+            <button class="btn ghost" id="dlResults">تنزيل النتائج (results.json)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ محاكاة القفاز ============ -->
+<section id="glove">
+  <div class="wrap">
+    <h2>محاكاة القفاز</h2>
+    <p class="lead">تمثّل الأشرطة الخمسة قراءات حساسات الانحناء في القفاز (0 = الإصبع مفرود، 100 = مثني بالكامل). حرّكها لترى كيف يطابق النظام القراءات مع أقرب إشارة مخزنة.</p>
+    <div class="sim">
+      <div class="card">
+        <div id="sliders"></div>
+        <div class="row" style="margin-top:10px">
+          <span class="small">أمثلة جاهزة:</span>
+          <span id="presets" class="row"></span>
+        </div>
+      </div>
+      <div class="card" style="text-align:center">
+        <svg id="handSvg" viewBox="0 0 220 230" width="200" style="max-width:100%"></svg>
+        <div class="small">أقرب إشارة:</div>
+        <div class="result" id="simWord">—</div>
+        <div class="conf" id="simConf"></div>
+        <button class="btn primary" id="simSpeak">انطق</button>
+      </div>
+    </div>
+    <p class="note" style="margin-top:16px">محاكاة توضيحية: القيم المخزنة للكلمات تقديرية، وستُستبدل بقراءات حقيقية تُسجَّل من القفاز وتُراجع مع مترجم لغة إشارة سعودي.</p>
+  </div>
+</section>
+
+<!-- ============ الفيديو ============ -->
+<section id="video" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>الفيديو التوضيحي</h2>
+    <p class="lead">عرض قصير لفكرة المشروع والنموذج الأولي أثناء العمل.</p>
+    <div class="video-box" id="videoBox">سيُضاف الفيديو التوضيحي هنا</div>
+  </div>
+</section>
+
+<!-- ============ النتائج ============ -->
+<section id="results">
+  <div class="wrap">
+    <h2>نتائج الاختبار</h2>
+    <p class="lead">دقة التعرف على كل كلمة في اختبارات النموذج الأولي بالكاميرا.</p>
+    <div id="resultsBox"><div class="card"><p>لم تُسجَّل نتائج اختبار بعد.</p></div></div>
+  </div>
+</section>
+
+<!-- ============ القيمة المضافة ============ -->
+<section id="value" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>القيمة المضافة</h2>
+    <p class="lead">لماذا قفاز، وليس تطبيق كاميرا فقط؟ النموذج الأولي يستخدم الكاميرا للتحقق من الفكرة بسرعة، والقفاز يضيف ما لا تقدمه الكاميرا.</p>
+    <div class="grid g3">
+      <div class="card"><div class="icon">🔒</div><h3>الخصوصية</h3><p>القفاز لا يصوّر المستخدم ولا المكان، وهذا مهم في المستشفيات والجهات الحكومية.</p></div>
+      <div class="card"><div class="icon">📱</div><h3>الجوال في الجيب</h3><p>لا حاجة لأن يمسك أحد الجوال ويوجّه الكاميرا أثناء الحديث.</p></div>
+      <div class="card"><div class="icon">💡</div><h3>أي إضاءة وأي زاوية</h3><p>الحساسات لا تتأثر بالإضاءة أو الخلفية، وتقيس انحناء الأصابع حتى لو كانت مخفية عن الكاميرا.</p></div>
+      <div class="card"><div class="icon">📶</div><h3>دون إنترنت</h3><p>نموذج التعرف (TensorFlow Lite) والنطق يعملان داخل الجوال.</p></div>
+      <div class="card"><div class="icon">🇸🇦</div><h3>لغة الإشارة السعودية</h3><p>الإشارات تُراجع مع مترجم سعودي، ويستطيع المستخدم تعليم النظام إشاراته الخاصة.</p></div>
+      <div class="card"><div class="icon">💬</div><h3>حوار باتجاهين</h3><p>الإشارة تتحول إلى صوت، وكلام الطرف الآخر يظهر نصًا على الشاشة.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ما يميز القفاز ============ -->
+<section id="features">
+  <div class="wrap">
+    <h2>ما يميز قفاز تواصل</h2>
+    <p class="lead">ثلاث إضافات منخفضة التكلفة تجعل القفاز مختلفًا عن الحلول المشابهة.</p>
+    <div class="grid g3">
+      <div class="card"><div class="icon">🔊</div><h3>ينطق بدون جوال</h3><p>يشغّل الـ ESP32 نموذج التعرف بنفسه (TensorFlow Lite Micro)، وينطق الكلمة من سماعة صغيرة في القفاز عبر وحدة DFPlayer Mini. يعمل حتى لو كان الجوال مطفأ، ويمكن تسجيل الكلمات بصوت حقيقي يختاره المستخدم بدل الصوت الآلي.</p></div>
+      <div class="card"><div class="icon">✋</div><h3>حساسات لمس على أطراف الأصابع</h3><p>شريط نحاس موصل على أطراف الأصابع يتصل بأرجل اللمس في الـ ESP32، فيعرف القفاز أي إصبع يلمس الآخر. هذا يميّز بين إشارات متشابهة في انحناء الأصابع ومختلفة في نقطة التلامس.</p></div>
+      <div class="card"><div class="icon">🔤</div><h3>التهجئة بالأصابع</h3><p>يتعرف القفاز على حروف الأبجدية العربية بالأصابع حرفًا حرفًا، ثم يجمعها في كلمة وينطقها. بهذا يستطيع المستخدم قول أي اسم أو كلمة غير موجودة في القاموس، مثل اسمه أو اسم دواء.</p></div>
+    </div>
+    <h3 style="margin:26px 0 10px">تطوير مستقبلي</h3>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
+      <div class="card"><h3>📳 اهتزاز يرد على المستخدم</h3><p>اهتزاز قصير عند التعرف على الإشارة، واهتزازان عند عدم فهمها، واهتزاز طويل عندما يتحدث إليه أحد.</p></div>
+      <div class="card"><h3>🏥 أوضاع حسب المكان</h3><p>قوائم كلمات للمستشفى والجهات الحكومية والبنك. كل قائمة أصغر، فترتفع دقة التعرف.</p></div>
+      <div class="card"><h3>⚡ إشارة واحدة لجملة كاملة</h3><p>مثل: «أنا أصم، أرجو التحدث ببطء والنظر إلى الشاشة»، لتسريع بداية التواصل.</p></div>
+      <div class="card"><h3>🧼 قفاز قابل للغسيل</h3><p>الإلكترونيات في علبة صغيرة تُفك بكبسات، ويُغسل القفاز، وهذا مهم للنظافة في المستشفيات.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الجدوى الاقتصادية ============ -->
+<section id="cost">
+  <div class="wrap">
+    <h2>الجدوى الاقتصادية</h2>
+    <p class="lead">تكلفة القطع للنموذج الأولي من القفاز، ومقارنة الحل بالبدائل المتاحة.</p>
+    <div class="grid g2">
+      <div>
+        <table id="costTable"></table>
+        <p class="small">الأسعار تقديرية وتُحدَّث بأسعار الشراء الفعلية. تنخفض التكلفة عند الشراء بكميات.</p>
+      </div>
+      <div>
+        <table>
+          <thead><tr><th>المعيار</th><th>مترجم بشري</th><th>تطبيق كاميرا</th><th>قفاز تواصل</th></tr></thead>
+          <tbody>
+            <tr><td>التكلفة</td><td class="no">متكررة لكل موقف</td><td class="yes">منخفضة</td><td class="yes">مرة واحدة</td></tr>
+            <tr><td>متوفر في أي وقت</td><td class="no">لا</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
+            <tr><td>يحافظ على الخصوصية</td><td class="mid">جزئيًا</td><td class="no">يصوّر المستخدم</td><td class="yes">لا يصوّر</td></tr>
+            <tr><td>يعمل والجوال في الجيب</td><td>—</td><td class="no">لا</td><td class="yes">نعم</td></tr>
+            <tr><td>الدقة</td><td class="yes">عالية جدًا</td><td class="mid">تتأثر بالإضاءة</td><td class="mid">قيد التطوير</td></tr>
+          </tbody>
+        </table>
+        <p class="small">المستفيدون: الأفراد الصم مباشرة، ويمكن أن تدعمه الجمعيات والجهات الخدمية ضمن برامج تمكين ذوي الإعاقة السمعية.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ الحالي والمستهدف ============ -->
+<section id="roadmap" style="background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+  <div class="wrap">
+    <h2>النموذج الحالي والمنتج المستهدف</h2>
+    <p class="lead">ما أنجزناه في الهاكاثون، وما سيصبح عليه المنتج النهائي.</p>
+    <table>
+      <thead><tr><th>الجانب</th><th>النموذج الحالي (الهاكاثون)</th><th>المنتج المستهدف</th></tr></thead>
+      <tbody>
+        <tr><td>طريقة القراءة</td><td>كاميرا الكمبيوتر</td><td>قفاز بحساسات انحناء وحساس حركة</td></tr>
+        <tr><td>الجهاز</td><td>متصفح على الكمبيوتر</td><td>قفاز ينطق بنفسه، مع تطبيق جوال بالبلوتوث لعرض النص والمحادثة</td></tr>
+        <tr><td>المدخلات</td><td>صورة اليد من الكاميرا</td><td>انحناء الأصابع + حركة الكف + لمس أطراف الأصابع</td></tr>
+        <tr><td>عدد الكلمات</td><td id="vocabCount">10 كلمات</td><td>100 كلمة ثم جمل كاملة</td></tr>
+        <tr><td>نموذج التعرف</td><td>مقارنة بأقرب العينات (k-NN)</td><td>شبكة عصبية بـ TensorFlow Lite</td></tr>
+        <tr><td>الإنترنت</td><td>لتحميل الصفحة أول مرة فقط</td><td>يعمل بالكامل دون إنترنت</td></tr>
+        <tr><td>المستخدمون</td><td>أعضاء الفريق</td><td>مستخدمون صم بالتعاون مع الجهات المختصة</td></tr>
+      </tbody>
+    </table>
+    <div class="grid g3" style="margin-top:20px">
+      <div class="phase now"><h3 style="margin:0">المرحلة 1 · الآن</h3><p class="small">نموذج أولي بالكاميرا لكلمات شائعة، واختبار الدقة.</p></div>
+      <div class="phase"><h3 style="margin:0">المرحلة 2</h3><p class="small">القفاز و20 كلمة بلغة الإشارة السعودية، وتجربة أولية مع مستخدمين صم.</p></div>
+      <div class="phase"><h3 style="margin:0">المرحلة 3</h3><p class="small">100 كلمة مع معايرة لكل مستخدم، ثم جمل كاملة وتعابير الوجه.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div><b style="color:#fff">فريق مشروع تواصل</b> <span id="teamNames"></span></div>
+    <div>بُني النموذج باستخدام MediaPipe Hand Landmarker وواجهة الكلام في المتصفح.</div>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   الإعدادات: عدّل هذه القيم فقط
+   ========================================================= */
+const CONFIG = {
+  team: "",                 // أسماء الفريق، مثال: "فلان · فلان · فلان"
+  videoUrl: "",             // رابط فيديو يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
+  words: ["السلام عليكم","شكرًا","نعم","لا","أحتاج مساعدة","مستشفى","طبيب","دواء","ألم","ماء"],
+  costs: [                  // [القطعة, العدد, سعر الوحدة بالريال]
+    ["ESP32 DevKit", 1, 35],
+    ["حساس انحناء Flex Sensor", 5, 45],
+    ["حساس حركة MPU6050", 1, 20],
+    ["بطارية ليثيوم + شاحن TP4056 + رافع جهد", 1, 40],
+    ["قفاز قماش + أسلاك + مقاومات", 1, 30],
+    ["DFPlayer Mini + سماعة صغيرة (النطق بدون جوال)", 1, 25],
+    ["شريط نحاس موصل (حساسات اللمس)", 1, 10]
+  ],
+  // محاكاة القفاز: انحناء [إبهام, سبابة, وسطى, بنصر, خنصر] — قيم توضيحية
+  gloveSigns: {
+    "السلام عليكم": [0,0,0,0,0],
+    "نعم":          [90,95,95,95,95],
+    "لا":           [80,0,95,95,95],
+    "أحتاج مساعدة": [0,95,95,95,95],
+    "شكرًا":         [30,10,10,10,10],
+    "ماء":          [70,0,0,0,90],
+    "ألم":          [80,0,0,95,95]
+  }
+};
+</script>
+
+<script type="module">
+/* ====================== أدوات عامة ====================== */
+const $ = (id) => document.getElementById(id);
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+function download(name, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 1)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function setStatus(t) { $("status").textContent = t; }
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+/* ====================== النطق بالعربي ====================== */
+let arVoice = null;
+function pickVoice() {
+  try {
+    const vs = speechSynthesis.getVoices();
+    arVoice = vs.find(v => v.lang === "ar-SA") || vs.find(v => v.lang && v.lang.startsWith("ar")) || null;
+  } catch {}
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch {}
+function speak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-SA"; if (arVoice) u.voice = arVoice; u.rate = 0.95;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch {}
+}
+
+/* ====================== المفردات والعينات ====================== */
+let words = store.get("tw_words", null) || [...CONFIG.words];
+let samples = store.get("tw_samples", null);   // [{w, v:[...]}]
+let results = store.get("tw_results", null);
+const T = 12;                 // عدد الإطارات بعد إعادة التشكيل
+const HAND_LEN = 66;          // 63 إحداثية + موضع المعصم (2) + وجود اليد (1)
+
+async function loadDefaults() {
+  if (!samples) {
+    try {
+      const r = await fetch("samples.json", { cache: "no-store" });
+      if (r.ok) {
+        const d = await r.json();
+        samples = d.samples || [];
+        if (d.words && d.words.length) words = d.words;
+      }
+    } catch {}
+  }
+  if (!samples) samples = [];
+  try {
+    const r = await fetch("results.json", { cache: "no-store" });
+    if (r.ok) { const d = await r.json(); if (!results) results = d; }
+  } catch {}
+  for (const s of samples) if (!words.includes(s.w)) words.push(s.w);
+  refreshWords(); renderResults(); computeThreshold();
+}
+function saveSamples() { store.set("tw_samples", samples); store.set("tw_words", words); computeThreshold(); refreshWords(); }
+
+function refreshWords() {
+  const sel = $("wordSel"); const cur = sel.value;
+  sel.innerHTML = words.map(w => `<option>${w}</option>`).join("");
+  if (words.includes(cur)) sel.value = cur;
+  const cnt = {}; for (const s of samples) cnt[s.w] = (cnt[s.w] || 0) + 1;
+  $("counts").innerHTML = words.map(w => `<span class="${(cnt[w]||0) >= 8 ? "ok" : ""}">${w}: ${cnt[w] || 0}</span>`).join("");
+  const trained = words.filter(w => cnt[w] > 0);
+  $("vocab").textContent = trained.length ? `الكلمات المدرّبة (${trained.length}): ${trained.join("، ")}` : "لا توجد عينات مدرّبة بعد. افتح «تعليم الإشارات» وسجّل عينات.";
+  $("vocabCount").textContent = `${trained.length || words.length} كلمات`;
+}
+
+/* ====================== استخراج الخصائص ====================== */
+function handFeat(lm) {
+  const w = lm[0], m = lm[9];
+  const s = Math.hypot(m.x - w.x, m.y - w.y, m.z - w.z) || 1e-6;
+  const out = [];
+  for (const p of lm) out.push((p.x - w.x) / s, (p.y - w.y) / s, (p.z - w.z) / s);
+  out.push(w.x * 3, w.y * 3, 2);       // موضع اليد في الصورة + علامة وجودها
+  return out;
+}
+function frameFeat(res) {
+  const slots = [null, null];          // [Right, Left]
+  (res.landmarks || []).forEach((lm, i) => {
+    const name = res.handednesses?.[i]?.[0]?.categoryName || res.handedness?.[i]?.[0]?.categoryName || "Right";
+    let k = name === "Left" ? 1 : 0;
+    if (slots[k]) k = 1 - k;
+    if (!slots[k]) slots[k] = handFeat(lm);
+  });
+  if (!slots[0] && !slots[1]) return null;
+  return [...(slots[0] || new Array(HAND_LEN).fill(0)), ...(slots[1] || new Array(HAND_LEN).fill(0))];
+}
+function clipToVec(frames) {
+  const f = frames.filter(Boolean);
+  if (f.length < 3) return null;
+  const v = [];
+  for (let i = 0; i < T; i++) v.push(...f[Math.round(i * (f.length - 1) / (T - 1))]);
+  return v.map(x => Math.round(x * 1000) / 1000);
+}
+
+/* ====================== المصنّف: أقرب الجيران k-NN ====================== */
+function dist(a, b) { let s = 0; for (let i = 0; i < a.length; i++) { const d = a[i] - b[i]; s += d * d; } return Math.sqrt(s); }
+let threshold = Infinity;
+function computeThreshold() {
+  if (samples.length < 4) { threshold = Infinity; return; }
+  const nn = samples.map((s, i) => {
+    let best = Infinity;
+    samples.forEach((o, j) => { if (i !== j && o.w === s.w) best = Math.min(best, dist(s.v, o.v)); });
+    return best;
+  }).filter(isFinite).sort((a, b) => a - b);
+  threshold = nn.length ? nn[Math.floor(nn.length / 2)] * 2.5 : Infinity;
+}
+function classify(vec) {
+  if (!samples.length) return null;
+  const ds = samples.map(s => ({ w: s.w, d: dist(vec, s.v) })).sort((a, b) => a.d - b.d);
+  const k = Math.min(5, ds.length);
+  const score = {};
+  for (let i = 0; i < k; i++) score[ds[i].w] = (score[ds[i].w] || 0) + 1 / (ds[i].d + 1e-3);
+  const total = Object.values(score).reduce((a, b) => a + b, 0);
+  const ranked = Object.entries(score).sort((a, b) => b[1] - a[1]).map(([w, s]) => ({ w, p: s / total }));
+  const seen = new Set(ranked.map(r => r.w));
+  for (const d of ds) { if (ranked.length >= 3) break; if (!seen.has(d.w)) { seen.add(d.w); ranked.push({ w: d.w, p: 0 }); } }
+  const confident = ranked[0].p >= 0.6 && ds[0].d <= threshold;
+  return { top: ranked[0].w, p: ranked[0].p, ranked: ranked.slice(0, 3), confident, d: ds[0].d };
+}
+
+/* ====================== الكاميرا و MediaPipe ====================== */
+let landmarker = null, running = false, lastRes = null, capturing = null, busy = false;
+const video = $("video"), canvas = $("canvas"), ctx = canvas.getContext("2d");
+const CONN = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+const MP_VERSIONS = ["0.10.14", "latest"];
+
+async function loadLandmarker() {
+  let lastErr;
+  for (const ver of MP_VERSIONS) {
+    try {
+      const base = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${ver}`;
+      const mod = await import(`${base}/vision_bundle.mjs`);
+      const { FilesetResolver, HandLandmarker } = mod.FilesetResolver ? mod : mod.default;
+      const fs = await FilesetResolver.forVisionTasks(`${base}/wasm`);
+      const opts = (delegate) => ({
+        baseOptions: { modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task", delegate },
+        runningMode: "VIDEO", numHands: 2,
+        minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
+      });
+      try { return await HandLandmarker.createFromOptions(fs, opts("GPU")); }
+      catch { return await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr;
+}
+
+$("startCam").onclick = async () => {
+  const ov = $("overlay");
+  ov.innerHTML = `<div>جارٍ تحميل نموذج التعرف على اليد…</div>`;
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480, facingMode: "user" }, audio: false });
+    video.srcObject = stream; await video.play();
+    landmarker = await loadLandmarker();
+    ov.classList.add("hidden"); running = true;
+    ["signBtn", "recBtn", "testStart"].forEach(id => $(id).disabled = false);
+    setStatus("الكاميرا تعمل. ضع يدك في إطار الكاميرا.");
+    loop();
+  } catch (e) {
+    console.error(e);
+    ov.innerHTML = `<div>تعذّر تشغيل النموذج</div><div class="small" style="color:#cbd5e1">تأكد من السماح للكاميرا، ومن الاتصال بالإنترنت، وأن الصفحة مفتوحة عبر https أو localhost.</div><button class="btn light" onclick="location.reload()">إعادة المحاولة</button>`;
+  }
+};
+
+let lastT = -1;
+function loop() {
+  if (!running) return;
+  if (video.readyState >= 2 && video.currentTime !== lastT) {
+    lastT = video.currentTime;
+    try { lastRes = landmarker.detectForVideo(video, performance.now()); } catch { lastRes = null; }
+    draw(lastRes);
+    if (capturing) capturing.push(lastRes ? frameFeat(lastRes) : null);
+  }
+  requestAnimationFrame(loop);
+}
+function draw(res) {
+  const w = video.videoWidth, h = video.videoHeight;
+  if (canvas.width !== w) { canvas.width = w; canvas.height = h; }
+  ctx.clearRect(0, 0, w, h);
+  if (!res || !res.landmarks) return;
+  for (const lm of res.landmarks) {
+    ctx.strokeStyle = capturing ? "#f87171" : "#2dd4bf"; ctx.lineWidth = 3;
+    for (const [a, b] of CONN) { ctx.beginPath(); ctx.moveTo(lm[a].x * w, lm[a].y * h); ctx.lineTo(lm[b].x * w, lm[b].y * h); ctx.stroke(); }
+    ctx.fillStyle = "#fff";
+    for (const p of lm) { ctx.beginPath(); ctx.arc(p.x * w, p.y * h, 3.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
+/* التقاط إشارة: عد تنازلي ثم تسجيل */
+async function captureSign() {
+  if (busy || !running) return null;
+  busy = true;
+  const ov = $("overlay");
+  ov.classList.remove("hidden");
+  for (const n of [3, 2, 1]) { ov.innerHTML = `<div class="count">${n}</div>`; await sleep(600); }
+  ov.innerHTML = `<div class="count" style="font-size:44px">أشِر الآن</div>`;
+  $("recDot").style.display = "block";
+  capturing = [];
+  await sleep(+$("durSel").value);
+  const frames = capturing; capturing = null;
+  $("recDot").style.display = "none"; ov.classList.add("hidden");
+  busy = false;
+  const vec = clipToVec(frames);
+  if (!vec) setStatus("لم تظهر اليد بوضوح في الكاميرا. حاول مرة ثانية.");
+  return vec;
+}
+
+/* ====================== تبويب: ترجمة ====================== */
+function addBubble(kind, text) {
+  const b = document.createElement("div");
+  b.className = "bub " + kind;
+  b.innerHTML = `${text}<small>${kind === "sign" ? "من الإشارة (صوت)" : "كلام السامع (نص)"}</small>`;
+  $("chat").appendChild(b); $("chat").scrollTop = 1e9;
+}
+function showChoices(list) {
+  $("choices").innerHTML = "";
+  for (const r of list) {
+    const c = document.createElement("button"); c.className = "chip"; c.textContent = r.w;
+    c.onclick = () => { $("result").textContent = r.w; $("conf").textContent = "تم التأكيد"; $("choices").innerHTML = ""; speak(r.w); addBubble("sign", r.w); };
+    $("choices").appendChild(c);
+  }
+}
+async function doTranslate() {
+  if (!samples.length) { setStatus("لا توجد عينات مدرّبة. سجّل عينات من تبويب «تعليم الإشارات» أو استورد ملف العينات."); return; }
+  $("choices").innerHTML = "";
+  const vec = await captureSign(); if (!vec) return;
+  const r = classify(vec);
+  if (r.confident) {
+    $("result").textContent = r.top;
+    $("conf").textContent = `الثقة ${Math.round(r.p * 100)}%`;
+    speak(r.top); addBubble("sign", r.top);
+  } else {
+    $("result").textContent = "؟";
+    $("conf").textContent = "لست متأكدًا. اختر الكلمة المقصودة:";
+    showChoices(r.ranked);
+  }
+}
+$("signBtn").onclick = doTranslate;
+document.addEventListener("keydown", (e) => {
+  if (e.code !== "Space" || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
+  e.preventDefault();
+  if ($("pTranslate").classList.contains("on")) doTranslate();
+  else if ($("pTeach").classList.contains("on")) doRecord();
+  else if (!$("testBox").classList.contains("hidden")) testStep();
+});
+
+/* كلام السامع → نص */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) { $("micBtn").title = "المتصفح لا يدعم تحويل الكلام إلى نص. استخدم Chrome."; }
+$("micBtn").onclick = () => {
+  if (!SR) { setStatus("تحويل الكلام إلى نص غير مدعوم في هذا المتصفح. جرّب Google Chrome."); return; }
+  const rec = new SR(); rec.lang = "ar-SA"; rec.interimResults = false; rec.maxAlternatives = 1;
+  $("micBtn").textContent = "🎤 أستمع…";
+  rec.onresult = (e) => addBubble("voice", e.results[0][0].transcript);
+  rec.onerror = () => setStatus("تعذّر التعرف على الكلام. تأكد من السماح للميكروفون.");
+  rec.onend = () => { $("micBtn").textContent = "🎤 كلام السامع"; };
+  rec.start();
+};
+
+/* ====================== تبويب: تعليم ====================== */
+async function doRecord() {
+  const w = $("wordSel").value; if (!w) return;
+  const vec = await captureSign(); if (!vec) return;
+  samples.push({ w, v: vec }); saveSamples();
+  setStatus(`تم حفظ عينة لكلمة «${w}».`);
+}
+$("recBtn").onclick = doRecord;
+$("addWord").onclick = () => {
+  const w = $("newWord").value.trim();
+  if (w && !words.includes(w)) { words.push(w); store.set("tw_words", words); refreshWords(); $("wordSel").value = w; }
+  $("newWord").value = "";
+};
+$("delWord").onclick = () => {
+  const w = $("wordSel").value;
+  if (w && confirmInline(`حذف عينات «${w}»`)) { samples = samples.filter(s => s.w !== w); saveSamples(); }
+};
+$("clearAll").onclick = () => { if (confirmInline("حذف كل العينات")) { samples = []; saveSamples(); } };
+function confirmInline(msg) {   // تأكيد بضغطتين بدل نوافذ المتصفح المنبثقة
+  const now = Date.now();
+  if (confirmInline.k === msg && now - confirmInline.t < 3000) { confirmInline.k = null; return true; }
+  confirmInline.k = msg; confirmInline.t = now; setStatus(`اضغط مرة ثانية خلال 3 ثوانٍ لتأكيد: ${msg}`); return false;
+}
+$("exportBtn").onclick = () => download("samples.json", { words, samples, created: new Date().toISOString() });
+$("importFile").onchange = async (e) => {
+  try {
+    const d = JSON.parse(await e.target.files[0].text());
+    if (d.words) for (const w of d.words) if (!words.includes(w)) words.push(w);
+    samples = samples.concat(d.samples || []); saveSamples();
+    setStatus(`تم استيراد ${(d.samples || []).length} عينة.`);
+  } catch { setStatus("الملف غير صالح."); }
+  e.target.value = "";
+};
+
+/* ====================== تبويب: اختبار ====================== */
+let test = null;
+$("testStart").onclick = () => {
+  const cnt = {}; for (const s of samples) cnt[s.w] = (cnt[s.w] || 0) + 1;
+  const ws = words.filter(w => cnt[w] > 0);
+  if (!ws.length) { setStatus("سجّل عينات أولًا قبل الاختبار."); return; }
+  const reps = Math.max(1, Math.min(50, +$("reps").value || 5));
+  const queue = []; ws.forEach(w => { for (let i = 0; i < reps; i++) queue.push(w); });
+  for (let i = queue.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [queue[i], queue[j]] = [queue[j], queue[i]]; }
+  test = { queue, i: 0, log: [], reps };
+  $("testBox").classList.remove("hidden"); $("testLast").textContent = ""; showTest();
+};
+function showTest() {
+  $("testProg").textContent = `المحاولة ${test.i + 1} من ${test.queue.length}`;
+  $("testWord").textContent = test.queue[test.i];
+}
+async function testStep() {
+  if (!test || busy) return;
+  const target = test.queue[test.i];
+  const vec = await captureSign(); if (!vec) return;
+  const r = classify(vec);
+  const pred = r.confident ? r.top : "غير متأكد";
+  test.log.push({ target, pred, ok: pred === target });
+  $("testLast").innerHTML = pred === target ? `<span class="yes">✓ صحيح</span>` : `<span class="no">✗ النموذج قال: ${pred}</span>`;
+  test.i++;
+  if (test.i >= test.queue.length) finishTest(); else showTest();
+}
+$("testNext").onclick = testStep;
+$("testStop").onclick = () => { if (test && test.log.length) finishTest(); else { test = null; $("testBox").classList.add("hidden"); } };
+function finishTest() {
+  const per = {};
+  for (const l of test.log) { per[l.target] ??= { n: 0, ok: 0 }; per[l.target].n++; if (l.ok) per[l.target].ok++; }
+  results = { date: new Date().toISOString().slice(0, 10), attempts: test.log.length, correct: test.log.filter(l => l.ok).length, perWord: per, samples: samples.length, log: test.log };
+  store.set("tw_results", results); renderResults();
+  $("testBox").classList.add("hidden"); test = null;
+  setStatus(`انتهى الاختبار: الدقة ${Math.round(results.correct / results.attempts * 100)}%. شاهد قسم «نتائج الاختبار».`);
+}
+$("dlResults").onclick = () => results ? download("results.json", results) : setStatus("لا توجد نتائج بعد.");
+
+function renderResults() {
+  if (!results || !results.attempts) return;
+  const acc = Math.round(results.correct / results.attempts * 100);
+  const rows = Object.entries(results.perWord).sort((a, b) => b[1].ok / b[1].n - a[1].ok / a[1].n).map(([w, s]) => {
+    const p = Math.round(s.ok / s.n * 100);
+    return `<tr><td>${w}</td><td>${s.n}</td><td>${s.ok}</td><td><div class="row" style="flex-wrap:nowrap"><div class="bar" style="flex:1;min-width:80px"><i style="width:${p}%"></i></div><b>${p}%</b></div></td></tr>`;
+  }).join("");
+  $("resultsBox").innerHTML = `
+    <div class="kpi">
+      <div><b>${acc}%</b>الدقة الكلية</div>
+      <div><b>${results.attempts}</b>محاولة</div>
+      <div><b>${Object.keys(results.perWord).length}</b>كلمة</div>
+      <div><b>${results.date}</b>تاريخ الاختبار</div>
+    </div>
+    <table><thead><tr><th>الكلمة</th><th>المحاولات</th><th>الصحيحة</th><th>الدقة</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="small">طريقة الاختبار: كل كلمة أُدّيت ${Math.round(results.attempts / Object.keys(results.perWord).length)} مرات بترتيب عشوائي، وتُحسب المحاولة صحيحة فقط إذا تعرّف عليها النموذج بثقة كافية.</p>`;
+}
+
+/* ====================== التبويبات ====================== */
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === b.dataset.pane));
+});
+
+/* ====================== محاكاة القفاز ====================== */
+const FINGERS = ["الإبهام", "السبابة", "الوسطى", "البنصر", "الخنصر"];
+const bend = [0, 0, 0, 0, 0];
+function buildSim() {
+  $("sliders").innerHTML = FINGERS.map((f, i) => `
+    <div class="slider"><span>${f}</span><input type="range" min="0" max="100" value="0" data-i="${i}"><b id="bv${i}">0</b></div>`).join("");
+  $("sliders").querySelectorAll("input").forEach(inp => inp.oninput = () => { bend[+inp.dataset.i] = +inp.value; updateSim(); });
+  $("presets").innerHTML = "";
+  for (const w of Object.keys(CONFIG.gloveSigns)) {
+    const c = document.createElement("button"); c.className = "chip"; c.textContent = w;
+    c.onclick = () => { CONFIG.gloveSigns[w].forEach((v, i) => { bend[i] = v; }); syncSliders(); updateSim(); };
+    $("presets").appendChild(c);
+  }
+  updateSim();
+}
+function syncSliders() { $("sliders").querySelectorAll("input").forEach(inp => inp.value = bend[+inp.dataset.i]); }
+function updateSim() {
+  bend.forEach((v, i) => $("bv" + i).textContent = v);
+  let best = null, bd = Infinity;
+  for (const [w, t] of Object.entries(CONFIG.gloveSigns)) { const d = dist(bend, t); if (d < bd) { bd = d; best = w; } }
+  const match = Math.max(0, Math.round(100 - bd / 2.24));   // 224 ≈ أبعد مسافة ممكنة
+  $("simWord").textContent = match >= 75 ? best : "—";
+  $("simConf").textContent = match >= 75 ? `نسبة التطابق ${match}%` : `أقرب إشارة: ${best} (${match}%) · غير كافٍ`;
+  drawHand();
+}
+function drawHand() {
+  const xs = [28, 70, 105, 140, 172], lens = [70, 110, 120, 110, 88], tops = [120, 70, 60, 70, 92];
+  let s = `<rect x="45" y="130" width="140" height="90" rx="30" fill="#e6f6f4" stroke="#0f766e" stroke-width="2"/>`;
+  bend.forEach((b, i) => {
+    const L = lens[i] * (1 - b / 100 * 0.65);
+    const y = (i === 0 ? 175 : 140) - L;
+    const x = i === 0 ? xs[0] : xs[i];
+    const col = b > 60 ? "#0f766e" : b > 25 ? "#14b8a6" : "#99e2d8";
+    if (i === 0) s += `<rect x="${x}" y="${y}" width="26" height="${L}" rx="13" fill="${col}" transform="rotate(-25 ${x + 13} 175)"/>`;
+    else s += `<rect x="${x}" y="${y}" width="28" height="${L + 10}" rx="14" fill="${col}"/>`;
+  });
+  s += `<rect x="95" y="160" width="40" height="22" rx="4" fill="#0f766e"/><text x="115" y="175" font-size="9" fill="#fff" text-anchor="middle" font-family="sans-serif">ESP32</text>`;
+  $("handSvg").innerHTML = s;
+}
+$("simSpeak").onclick = () => { const w = $("simWord").textContent; if (w && w !== "—") speak(w); };
+
+/* ====================== الجدوى: جدول التكلفة ====================== */
+function buildCost() {
+  let total = 0;
+  const rows = CONFIG.costs.map(([n, q, p]) => { total += q * p; return `<tr><td>${n}</td><td>${q}</td><td>${q * p}</td></tr>`; }).join("");
+  $("costTable").innerHTML = `<thead><tr><th>القطعة</th><th>العدد</th><th>التكلفة (ريال)</th></tr></thead><tbody>${rows}<tr><td><b>الإجمالي التقريبي</b></td><td></td><td><b>${total}</b></td></tr></tbody>`;
+}
+
+/* ====================== الفيديو والفريق ====================== */
+function buildVideo() {
+  const u = CONFIG.videoUrl.trim(); if (!u) return;
+  const m = u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/);
+  $("videoBox").innerHTML = m
+    ? `<iframe src="https://www.youtube.com/embed/${m[1]}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen title="الفيديو التوضيحي"></iframe>`
+    : `<video src="${u}" controls></video>`;
+}
+if (CONFIG.team) $("teamNames").textContent = "· " + CONFIG.team;
+
+buildSim(); buildCost(); buildVideo(); loadDefaults();
+</script>
+</body>
+</html>
