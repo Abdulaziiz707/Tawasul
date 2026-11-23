@@ -1,0 +1,300 @@
+{
+ "date": "2026-11-23",
+ "attempts": 50,
+ "correct": 48,
+ "perWord": {
+  "طبيب": {
+   "n": 5,
+   "ok": 5
+  },
+  "أحتاج مساعدة": {
+   "n": 5,
+   "ok": 4
+  },
+  "ألم": {
+   "n": 5,
+   "ok": 5
+  },
+  "ماء": {
+   "n": 5,
+   "ok": 5
+  },
+  "السلام عليكم": {
+   "n": 5,
+   "ok": 4
+  },
+  "مستشفى": {
+   "n": 5,
+   "ok": 5
+  },
+  "لا": {
+   "n": 5,
+   "ok": 5
+  },
+  "نعم": {
+   "n": 5,
+   "ok": 5
+  },
+  "شكرًا": {
+   "n": 5,
+   "ok": 5
+  },
+  "دواء": {
+   "n": 5,
+   "ok": 5
+  }
+ },
+ "samples": 137,
+ "log": [
+  {
+   "target": "طبيب",
+   "pred": "طبيب",
+   "ok": true
+  },
+  {
+   "target": "أحتاج مساعدة",
+   "pred": "أحتاج مساعدة",
+   "ok": true
+  },
+  {
+   "target": "ألم",
+   "pred": "ألم",
+   "ok": true
+  },
+  {
+   "target": "ألم",
+   "pred": "ألم",
+   "ok": true
+  },
+  {
+   "target": "ماء",
+   "pred": "ماء",
+   "ok": true
+  },
+  {
+   "target": "السلام عليكم",
+   "pred": "السلام عليكم",
+   "ok": true
+  },
+  {
+   "target": "ماء",
+   "pred": "ماء",
+   "ok": true
+  },
+  {
+   "target": "مستشفى",
+   "pred": "مستشفى",
+   "ok": true
+  },
+  {
+   "target": "ماء",
+   "pred": "ماء",
+   "ok": true
+  },
+  {
+   "target": "لا",
+   "pred": "لا",
+   "ok": true
+  },
+  {
+   "target": "نعم",
+   "pred": "نعم",
+   "ok": true
+  },
+  {
+   "target": "شكرًا",
+   "pred": "شكرًا",
+   "ok": true
+  },
+  {
+   "target": "ألم",
+   "pred": "ألم",
+   "ok": true
+  },
+  {
+   "target": "طبيب",
+   "pred": "طبيب",
+   "ok": true
+  },
+  {
+   "target": "طبيب",
+   "pred": "طبيب",
+   "ok": true
+  },
+  {
+   "target": "دواء",
+   "pred": "دواء",
+   "ok": true
+  },
+  {
+   "target": "نعم",
+   "pred": "نعم",
+   "ok": true
+  },
+  {
+   "target": "نعم",
+   "pred": "نعم",
+   "ok": true
+  },
+  {
+   "target": "دواء",
+   "pred": "دواء",
+   "ok": true
+  },
+  {
+   "target": "ألم",
+   "pred": "ألم",
+   "ok": true
+  },
+  {
+   "target": "دواء",
+   "pred": "دواء",
+   "ok": true
+  },
+  {
+   "target": "ألم",
+   "pred": "ألم",
+   "ok": true
+  },
+  {
+   "target": "طبيب",
+   "pred": "طبيب",
+   "ok": true
+  },
+  {
+   "target": "مستشفى",
+   "pred": "مستشفى",
+   "ok": true
+  },
+  {
+   "target": "أحتاج مساعدة",
+   "pred": "أحتاج مساعدة",
+   "ok": true
+  },
+  {
+   "target": "دواء",
+   "pred": "دواء",
+   "ok": true
+  },
+  {
+   "target": "أحتاج مساعدة",
+   "pred": "مستشفى",
+   "ok": false
+  },
+  {
+   "target": "نعم",
+   "pred": "نعم",
+   "ok": true
+  },
+  {
+   "target": "السلام عليكم",
+   "pred": "السلام عليكم",
+   "ok": true
+  },
+  {
+   "target": "لا",
+   "pred": "لا",
+   "ok": true
+  },
+  {
+   "target": "شكرًا",
+   "pred": "شكرًا",
+   "ok": true
+  },
+  {
+   "target": "أحتاج مساعدة",
+   "pred": "أحتاج مساعدة",
+   "ok": true
+  },
+  {
+   "target": "السلام عليكم",
+   "pred": "السلام عليكم",
+   "ok": true
+  },
+  {
+   "target": "السلام عليكم",
+   "pred": "غير متأكد",
+   "ok": false
+  },
+  {
+   "target": "مستشفى",
+   "pred": "مستشفى",
+   "ok": true
+  },
+  {
+   "target": "مستشفى",
+   "pred": "مستشفى",
+   "ok": true
+  },
+  {
+   "target": "شكرًا",
+   "pred": "شكرًا",
+   "ok": true
+  },
+  {
+   "target": "لا",
+   "pred": "لا",
+   "ok": true
+  },
+  {
+   "target": "شكرًا",
+   "pred": "شكرًا",
+   "ok": true
+  },
+  {
+   "target": "لا",
+   "pred": "لا",
+   "ok": true
+  },
+  {
+   "target": "مستشفى",
+   "pred": "مستشفى",
+   "ok": true
+  },
+  {
+   "target": "شكرًا",
+   "pred": "شكرًا",
+   "ok": true
+  },
+  {
+   "target": "ماء",
+   "pred": "ماء",
+   "ok": true
+  },
+  {
+   "target": "ماء",
+   "pred": "ماء",
+   "ok": true
+  },
+  {
+   "target": "طبيب",
+   "pred": "طبيب",
+   "ok": true
+  },
+  {
+   "target": "لا",
+   "pred": "لا",
+   "ok": true
+  },
+  {
+   "target": "السلام عليكم",
+   "pred": "السلام عليكم",
+   "ok": true
+  },
+  {
+   "target": "دواء",
+   "pred": "دواء",
+   "ok": true
+  },
+  {
+   "target": "أحتاج مساعدة",
+   "pred": "أحتاج مساعدة",
+   "ok": true
+  },
+  {
+   "target": "نعم",
+   "pred": "نعم",
+   "ok": true
+  }
+ ]
+}
