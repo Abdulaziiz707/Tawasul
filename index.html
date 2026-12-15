@@ -181,6 +181,15 @@
             <button class="btn primary big" id="signBtn" disabled>ابدأ الإشارة</button>
             <button class="btn ghost" id="micBtn" title="يحوّل كلام الشخص السامع إلى نص">🎤 كلام السامع</button>
           </div>
+          <div id="liveBox" class="hidden" style="margin-top:10px;text-align:center">
+            <div class="small">أستمع الآن… تكلّم بوضوح، واضغط الزر مرة ثانية للإيقاف</div>
+            <div id="liveText" style="font-size:20px;min-height:34px;color:var(--ink)"></div>
+          </div>
+          <div id="signShow" class="hidden" style="margin-top:12px;text-align:center">
+            <div class="small">الإشارة (من العينات المسجلة):</div>
+            <canvas id="signCanvas" width="360" height="270" style="width:100%;max-width:360px;background:#0b1418;border-radius:14px"></canvas>
+            <div id="signLabel" style="font-weight:700;color:var(--brand);font-size:22px"></div>
+          </div>
           <div class="chat" id="chat"></div>
           <p class="small" id="vocab"></p>
         </div>
@@ -389,7 +398,7 @@
    ========================================================= */
 const CONFIG = {
   team: "",                 // أسماء الفريق، مثال: "فلان · فلان · فلان"
-  videoUrl: "",             // رابط فيديو يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
+  videoUrl: "tawasul_video.mp4", // اسم ملف الفيديو في المستودع، أو رابط يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
   words: ["السلام عليكم","شكرًا","نعم","لا","أحتاج مساعدة","مستشفى","طبيب","دواء","ألم","ماء"],
   costs: [                  // [القطعة, العدد, سعر الوحدة بالريال]
     ["ESP32 DevKit", 1, 35],
@@ -664,18 +673,103 @@ document.addEventListener("keydown", (e) => {
   else if (!$("testBox").classList.contains("hidden")) testStep();
 });
 
-/* كلام السامع → نص */
+/* كلام السامع → نص + عرض الإشارة المسجلة */
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-if (!SR) { $("micBtn").title = "المتصفح لا يدعم تحويل الكلام إلى نص. استخدم Chrome."; }
-$("micBtn").onclick = () => {
-  if (!SR) { setStatus("تحويل الكلام إلى نص غير مدعوم في هذا المتصفح. جرّب Google Chrome."); return; }
-  const rec = new SR(); rec.lang = "ar-SA"; rec.interimResults = false; rec.maxAlternatives = 1;
-  $("micBtn").textContent = "🎤 أستمع…";
-  rec.onresult = (e) => addBubble("voice", e.results[0][0].transcript);
-  rec.onerror = () => setStatus("تعذّر التعرف على الكلام. تأكد من السماح للميكروفون.");
-  rec.onend = () => { $("micBtn").textContent = "🎤 كلام السامع"; };
-  rec.start();
+if (!SR) { $("micBtn").title = "المتصفح لا يدعم تحويل الكلام إلى نص. استخدم Google Chrome."; }
+const SR_ERR = {
+  "not-allowed": "الميكروفون غير مسموح. اضغط رمز القفل بجانب الرابط واسمح بالميكروفون، ثم أعد المحاولة.",
+  "service-not-allowed": "المتصفح منع خدمة التعرف على الكلام. استخدم Google Chrome.",
+  "no-speech": "لم أسمع كلامًا. قرّب الميكروفون وتكلّم بعد ظهور «أستمع الآن».",
+  "audio-capture": "لا يوجد ميكروفون متصل بالجهاز.",
+  "network": "تحويل الكلام إلى نص يحتاج اتصال إنترنت في Chrome.",
+  "language-not-supported": "اللغة العربية غير مدعومة في هذا المتصفح. استخدم Google Chrome."
 };
+let rec = null, recText = "";
+function stopMic() { try { rec && rec.stop(); } catch {} }
+$("micBtn").onclick = () => {
+  if (!SR) { setStatus("تحويل الكلام إلى نص غير مدعوم في هذا المتصفح. جرّب Google Chrome على الكمبيوتر."); return; }
+  if (rec) { stopMic(); return; }
+  rec = new SR(); rec.lang = "ar-SA"; rec.interimResults = true; rec.continuous = true; rec.maxAlternatives = 1;
+  recText = "";
+  $("micBtn").textContent = "⏹ إيقاف الاستماع";
+  $("liveBox").classList.remove("hidden"); $("liveText").textContent = "";
+  rec.onresult = (e) => {
+    let fin = "", inter = "";
+    for (let i = 0; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript + " ") : (inter += e.results[i][0].transcript));
+    recText = fin.trim();
+    $("liveText").textContent = (fin + inter).trim();
+  };
+  rec.onerror = (e) => setStatus(SR_ERR[e.error] || ("تعذّر التعرف على الكلام (" + e.error + ")."));
+  rec.onend = () => {
+    const text = (recText || $("liveText").textContent).trim();
+    rec = null;
+    $("micBtn").textContent = "🎤 كلام السامع";
+    $("liveBox").classList.add("hidden");
+    if (text) { addBubble("voice", text); showSignsFor(text); }
+  };
+  try { rec.start(); setStatus("أستمع… تكلّم الآن."); } catch { rec = null; }
+};
+
+/* مطابقة الكلام مع الكلمات المدرّبة */
+const norm = (s) => s.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^؀-ۿ\s]/g, " ").replace(/\s+/g, " ").trim();
+function findWords(text) {
+  const t = norm(text), toks = t.split(" ");
+  const trained = [...new Set(samples.map(s => s.w))];
+  const hits = [];
+  for (const w of trained) {
+    const nw = norm(w); let pos = -1;
+    if (nw.includes(" ")) pos = t.indexOf(nw);
+    else toks.forEach((tk, i) => {
+      if (pos >= 0) return;
+      for (const pre of ["", "ال", "و", "وال", "ب", "بال", "ل", "لل", "ف"]) if (tk === pre + nw) { pos = t.indexOf(tk) + i * 0.001; break; }
+    });
+    if (pos >= 0) hits.push({ w, pos });
+  }
+  return hits.sort((a, b) => a.pos - b.pos).map(h => h.w);
+}
+function bestSample(word) {   // العينة الأقرب لباقي عينات الكلمة
+  const ss = samples.filter(s => s.w === word);
+  let best = ss[0], bd = Infinity;
+  for (const a of ss) { let d = 0; for (const b of ss) d += dist(a.v, b.v); if (d < bd) { bd = d; best = a; } }
+  return best;
+}
+let signAnim = 0;
+async function showSignsFor(text) {
+  const ws = findWords(text);
+  if (!ws.length) {
+    $("signShow").classList.add("hidden");
+    setStatus("لا توجد إشارة مسجلة لهذه الكلمات. الكلمات المتاحة: " + [...new Set(samples.map(s => s.w))].join("، "));
+    return;
+  }
+  setStatus("");
+  const id = ++signAnim;
+  $("signShow").classList.remove("hidden");
+  for (let rep = 0; rep < 2; rep++)
+    for (const w of ws) { if (id !== signAnim) return; $("signLabel").textContent = w; await playSign(bestSample(w).v, id); await sleep(350); }
+}
+function playSign(v, id) {
+  const c = $("signCanvas"), g = c.getContext("2d"), FL = 2 * HAND_LEN, dur = 1600;
+  const frameAt = (f) => v.slice(f * FL, (f + 1) * FL);
+  return new Promise(res => {
+    const t0 = performance.now();
+    const step = (now) => {
+      if (id !== signAnim) return res();
+      const k = Math.min(1, (now - t0) / dur), fx = k * (T - 1), f0 = Math.floor(fx), f1 = Math.min(T - 1, f0 + 1), a = fx - f0;
+      const A = frameAt(f0), B = frameAt(f1), F = A.map((x, i) => x + (B[i] - x) * a);
+      g.fillStyle = "#0b1418"; g.fillRect(0, 0, c.width, c.height);
+      for (let h = 0; h < 2; h++) {
+        const o = h * HAND_LEN; if (F[o + 65] < 1) continue;
+        const wx = F[o + 63] / 3, wy = F[o + 64] / 3, sc = 0.13;
+        const P = []; for (let j = 0; j < 21; j++) P.push([(1 - (wx + F[o + j * 3] * sc)) * c.width, (wy + F[o + j * 3 + 1] * sc) * c.height]);
+        g.strokeStyle = "#2dd4bf"; g.lineWidth = 3;
+        for (const [p, q] of CONN) { g.beginPath(); g.moveTo(P[p][0], P[p][1]); g.lineTo(P[q][0], P[q][1]); g.stroke(); }
+        g.fillStyle = "#fff"; for (const [x, y] of P) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
+      }
+      k < 1 ? requestAnimationFrame(step) : res();
+    };
+    requestAnimationFrame(step);
+  });
+}
 
 /* ====================== تبويب: تعليم ====================== */
 async function doRecord() {
