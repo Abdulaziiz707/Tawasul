@@ -189,8 +189,8 @@
             <div id="liveText" style="font-size:20px;min-height:34px;color:var(--ink)"></div>
           </div>
           <div id="signShow" class="hidden" style="margin-top:12px;text-align:center">
-            <div class="small">الإشارة (من العينات المسجلة):</div>
-            <canvas id="signCanvas" width="360" height="270" style="width:100%;max-width:360px;background:#0b1418;border-radius:14px"></canvas>
+            <div class="small">المترجم الافتراضي يؤدي الإشارة للأصم:</div>
+            <canvas id="signCanvas" width="480" height="400" style="width:100%;max-width:420px;border-radius:16px;border:1px solid var(--line)"></canvas>
             <div id="signLabel" style="font-weight:700;color:var(--brand);font-size:22px"></div>
           </div>
           <div class="chat" id="chat"></div>
@@ -320,12 +320,25 @@
 <section id="features">
   <div class="wrap">
     <h2>ما يميز قفاز تواصل</h2>
-    <p class="lead">ثلاث إضافات منخفضة التكلفة تجعل القفاز مختلفًا عن الحلول المشابهة.</p>
+    <p class="lead">إضافات منخفضة التكلفة تجعل تواصل مختلفًا عن الحلول المشابهة.</p>
     <div class="grid g3">
       <div class="card"><div class="icon">🔊</div><h3>ينطق بدون جوال</h3><p>يشغّل الـ ESP32 نموذج التعرف بنفسه (TensorFlow Lite Micro)، وينطق الكلمة من سماعة صغيرة في القفاز عبر وحدة DFPlayer Mini. يعمل حتى لو كان الجوال مطفأ، ويمكن تسجيل الكلمات بصوت حقيقي يختاره المستخدم بدل الصوت الآلي.</p></div>
       <div class="card"><div class="icon">✋</div><h3>حساسات لمس على أطراف الأصابع</h3><p>شريط نحاس موصل على أطراف الأصابع يتصل بأرجل اللمس في الـ ESP32، فيعرف القفاز أي إصبع يلمس الآخر. هذا يميّز بين إشارات متشابهة في انحناء الأصابع ومختلفة في نقطة التلامس.</p></div>
+      <div class="card"><div class="icon">🧑</div><h3>مترجم افتراضي للأصم</h3><p>لما يتكلم الموظف، يظهر كلامه نصًا، وشخصية افتراضية تؤدي الإشارة أمام الأصم من العينات المسجلة.</p></div>
       <div class="card"><div class="icon">🔤</div><h3>التهجئة بالأصابع</h3><p>يتعرف القفاز على حروف الأبجدية العربية بالأصابع حرفًا حرفًا، ثم يجمعها في كلمة وينطقها. بهذا يستطيع المستخدم قول أي اسم أو كلمة غير موجودة في القاموس، مثل اسمه أو اسم دواء.</p></div>
     </div>
+    <h3 style="margin:26px 0 10px">مقارنة مع الحلول الموجودة</h3>
+    <table>
+      <thead><tr><th>الحل</th><th>اللغة</th><th>الاتجاه</th><th>كيف يرى الأصم الرد</th><th>الخصوصية</th></tr></thead>
+      <tbody>
+        <tr><td><b>SignAloud</b> (قفاز، جامعة واشنطن 2016)</td><td>الإشارة الأمريكية ← الإنجليزي</td><td class="no">اتجاه واحد</td><td class="no">لا يوجد</td><td class="yes">لا يصوّر</td></tr>
+        <tr><td><b>Hand Talk</b> (تطبيق، البرازيل)</td><td>البرتغالي والإنجليزي</td><td class="mid">كلام ← إشارة</td><td class="yes">شخصية افتراضية</td><td class="yes">—</td></tr>
+        <tr><td><b>تطبيقات الكاميرا</b></td><td>تختلف</td><td class="mid">إشارة ← نص</td><td class="no">نص فقط</td><td class="no">تصوّر المستخدم</td></tr>
+        <tr style="background:var(--brand-soft)"><td><b>تواصل</b></td><td><b>العربي ولغة الإشارة السعودية</b></td><td class="yes">الاتجاهين</td><td class="yes">نص + مترجم افتراضي</td><td class="yes">القفاز لا يصوّر</td></tr>
+      </tbody>
+    </table>
+    <p class="small">تعلّمنا من الحلول السابقة: انتقد مجتمع الصم القفازات القديمة لأنها لا تلتقط تفاصيل لغة الإشارة، ولهذا نشرك مستخدمين صم ومترجمًا سعوديًا من البداية، ونخلي المستخدم يعلّم القفاز إشاراته.</p>
+
     <h3 style="margin:26px 0 10px">تطوير مستقبلي</h3>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
       <div class="card"><h3>📳 اهتزاز يرد على المستخدم</h3><p>اهتزاز قصير عند التعرف على الإشارة، واهتزازان عند عدم فهمها، واهتزاز طويل عندما يتحدث إليه أحد.</p></div>
@@ -339,14 +352,36 @@
 <!-- ============ الجدوى الاقتصادية ============ -->
 <section id="cost">
   <div class="wrap">
-    <h2>الجدوى الاقتصادية</h2>
-    <p class="lead">تكلفة القطع للنموذج الأولي من القفاز، ومقارنة الحل بالبدائل المتاحة.</p>
-    <div class="grid g2">
+    <h2>الجدوى الاقتصادية وقابلية التطبيق</h2>
+    <p class="lead">هدفنا إنساني: سعر رمزي قريب من التكلفة، ومجاني للمستفيدين عن طريق الجمعيات والجهات الداعمة.</p>
+
+    <div class="kpi">
+      <div><b>1.8%</b>من سكان المملكة لديهم إعاقة (تعداد 2022)</div>
+      <div><b>7%</b>من ذوي الإعاقة الواحدة إعاقتهم سمعية (مسح 2023)</div>
+      <div><b id="kpiCost">≈ 385</b>ريال تكلفة القطع للقفاز</div>
+      <div><b>≈ 400</b>ريال سعر رمزي قريب من التكلفة</div>
+    </div>
+    <p class="small" style="margin-top:-6px">المصدر: <a href="https://www.stats.gov.sa/sites/default/files/Disability%20Statistics%20Publication%202023%20AR.pdf" target="_blank" rel="noopener">نشرة إحصاءات الإعاقة 2023، الهيئة العامة للإحصاء</a>. التكلفة والسعر تقديريان.</p>
+    <p class="note" style="font-size:16px;text-align:center"><b>هدفنا إن كل أصم يقدر يتواصل، مو إننا نربح.</b></p>
+
+    <h3 style="margin:26px 0 10px">نموذج العمل: مين يشتري ووش يدفع</h3>
+    <table>
+      <thead><tr><th>الشريحة</th><th>وش نقدم لها</th><th>مصدر الدخل</th></tr></thead>
+      <tbody>
+        <tr><td><b>الأفراد الصم وضعاف السمع</b></td><td>القفاز + التطبيق + تعليم الإشارات الخاصة</td><td>بسعر رمزي قريب من التكلفة (تقريبًا 400 ريال)، لأن هدفنا إنساني مو ربحي</td></tr>
+        <tr><td><b>المستشفيات والجهات الخدمية</b></td><td>جهاز عند الاستقبال + حزم كلمات خاصة (مستشفى، بنك، أحوال) + تدريب الموظفين</td><td>اشتراك سنوي يشمل التحديثات والدعم</td></tr>
+        <tr><td><b>الجمعيات وبرامج الدعم</b></td><td>قفازات للمستفيدين بسعر الكميات</td><td>تشتريه بالجملة وتوزعه <b>مجانًا</b> على الصم وضعاف السمع</td></tr>
+      </tbody>
+    </table>
+
+    <div class="grid g2" style="margin-top:22px">
       <div>
+        <h3 style="margin:0 0 10px">تكلفة القطع</h3>
         <table id="costTable"></table>
-        <p class="small">الأسعار تقديرية وتُحدَّث بأسعار الشراء الفعلية. تنخفض التكلفة عند الشراء بكميات.</p>
+        <p class="small">تنخفض التكلفة عند الشراء بالكميات وتصميم لوحة إلكترونية مخصصة بدل القطع المنفصلة.</p>
       </div>
       <div>
+        <h3 style="margin:0 0 10px">مقارنة بالبدائل</h3>
         <table>
           <thead><tr><th>المعيار</th><th>مترجم بشري</th><th>تطبيق كاميرا</th><th>قفاز تواصل</th></tr></thead>
           <tbody>
@@ -357,8 +392,14 @@
             <tr><td>الدقة</td><td class="yes">عالية جدًا</td><td class="mid">تتأثر بالإضاءة</td><td class="mid">قيد التطوير</td></tr>
           </tbody>
         </table>
-        <p class="small">المستفيدون: الأفراد الصم مباشرة، ويمكن أن تدعمه الجمعيات والجهات الخدمية ضمن برامج تمكين ذوي الإعاقة السمعية.</p>
       </div>
+    </div>
+
+    <h3 style="margin:26px 0 10px">خطة التطبيق</h3>
+    <div class="grid g3">
+      <div class="card"><h3>1. تجربة مصغّرة</h3><p>10 قفازات مع جمعية للصم ومستشفى واحد، لقياس الدقة ورضا المستخدمين.</p></div>
+      <div class="card"><h3>2. تحسين وتسعير</h3><p>تعديل التصميم حسب الملاحظات، وتثبيت السعر بعد معرفة تكلفة الإنتاج بالكميات.</p></div>
+      <div class="card"><h3>3. التوسع</h3><p>بيع الاشتراك للجهات الخدمية، وشراكات مع برامج دعم ذوي الإعاقة لتوزيع القفاز.</p></div>
     </div>
   </div>
 </section>
@@ -751,8 +792,89 @@ async function showSignsFor(text) {
   for (let rep = 0; rep < 2; rep++)
     for (const w of ws) { if (id !== signAnim) return; $("signLabel").textContent = w; await playSign(bestSample(w).v, id); await sleep(350); }
 }
+/* ---------- المترجم الافتراضي: شخصية تؤدي الإشارة من العينات المسجلة ---------- */
+const AV = { skin: "#f0c6a0", skinDark: "#b97f58", shirt: "#1d7a72", shirtDark: "#0e4a45", sleeve: "#2a9a8f", hair: "#2b2320" };
+function drawAvatarBase(g, W, H) {
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#f3f8f6"); bg.addColorStop(1, "#dcebe6");
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const cx = W / 2, sy = H * 0.56;
+  // الجسم
+  g.fillStyle = AV.shirt; g.beginPath();
+  g.moveTo(cx - W * 0.2, sy); g.quadraticCurveTo(cx - W * 0.28, sy + 6, cx - W * 0.29, H); g.lineTo(cx + W * 0.29, H);
+  g.quadraticCurveTo(cx + W * 0.28, sy + 6, cx + W * 0.2, sy); g.closePath(); g.fill();
+  // الرقبة
+  g.fillStyle = AV.skinDark; g.fillRect(cx - 17, H * 0.43, 34, H * 0.15);
+  g.fillStyle = AV.shirtDark; g.beginPath(); g.moveTo(cx - 30, sy); g.lineTo(cx, sy + 28); g.lineTo(cx + 30, sy); g.closePath(); g.fill();
+  // الرأس
+  const hy = H * 0.3, r = H * 0.13;
+  g.fillStyle = AV.skin; g.beginPath(); g.ellipse(cx, hy, r * 0.88, r, 0, 0, 7); g.fill();
+  g.fillStyle = AV.hair; g.beginPath(); g.ellipse(cx, hy - r * 0.45, r * 0.92, r * 0.62, 0, Math.PI, 0); g.fill();
+  g.fillRect(cx - r * 0.92, hy - r * 0.5, r * 0.18, r * 0.45); g.fillRect(cx + r * 0.74, hy - r * 0.5, r * 0.18, r * 0.45);
+  // الوجه
+  g.fillStyle = "#2b2320";
+  g.beginPath(); g.arc(cx - r * 0.35, hy + r * 0.05, 4.2, 0, 7); g.arc(cx + r * 0.35, hy + r * 0.05, 4.2, 0, 7); g.fill();
+  g.strokeStyle = "#2b2320"; g.lineWidth = 2.5; g.lineCap = "round";
+  g.beginPath(); g.moveTo(cx - r * 0.5, hy - r * 0.18); g.lineTo(cx - r * 0.2, hy - r * 0.22); g.moveTo(cx + r * 0.5, hy - r * 0.18); g.lineTo(cx + r * 0.2, hy - r * 0.22); g.stroke();
+  g.strokeStyle = "#a0523d"; g.lineWidth = 3; g.beginPath(); g.arc(cx, hy + r * 0.32, r * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
+  return { shoulders: [[cx - W * 0.19, sy + 8], [cx + W * 0.19, sy + 8]], L: H * 0.19 };
+}
+function elbowIK(S, P, L1, L2, side) {
+  let dx = P[0] - S[0], dy = P[1] - S[1], d = Math.hypot(dx, dy) || 1;
+  const dc = Math.min(d, L1 + L2 - 1), base = Math.atan2(dy, dx);
+  const a = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc))));
+  const e1 = [S[0] + L1 * Math.cos(base + a), S[1] + L1 * Math.sin(base + a)], e2 = [S[0] + L1 * Math.cos(base - a), S[1] + L1 * Math.sin(base - a)];
+  // الكوع يكون للأسفل وللخارج
+  const score = (e) => e[1] + side * (e[0] - S[0]) * 0.6;
+  return score(e1) > score(e2) ? e1 : e2;
+}
+function drawArm(g, S, E, Wr) {
+  g.lineCap = "round"; g.lineJoin = "round";
+  const cuff = [E[0] + (Wr[0] - E[0]) * 0.45, E[1] + (Wr[1] - E[1]) * 0.45];
+  g.strokeStyle = AV.skinDark; g.lineWidth = 23; g.beginPath(); g.moveTo(...E); g.lineTo(...Wr); g.stroke();
+  g.strokeStyle = AV.skin; g.lineWidth = 18; g.beginPath(); g.moveTo(...E); g.lineTo(...Wr); g.stroke();
+  g.strokeStyle = AV.shirtDark; g.lineWidth = 36; g.beginPath(); g.moveTo(...S); g.lineTo(...E); g.lineTo(...cuff); g.stroke();
+  g.strokeStyle = AV.sleeve; g.lineWidth = 29; g.beginPath(); g.moveTo(...S); g.lineTo(...E); g.lineTo(...cuff); g.stroke();
+}
+function drawAvHand(g, P) {
+  const palm = [0, 1, 5, 9, 13, 17];
+  g.fillStyle = AV.skin; g.strokeStyle = AV.skinDark; g.lineWidth = 3;
+  g.beginPath(); palm.forEach((i, k) => k ? g.lineTo(...P[i]) : g.moveTo(...P[i])); g.closePath(); g.fill(); g.stroke();
+  const fingers = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+  const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
+  fingers.forEach((f, i) => {
+    const w = pl * (i === 0 ? 0.24 : i === 4 ? 0.17 : 0.2);
+    for (const [col, lw] of [[AV.skinDark, w + 3], [AV.skin, w]]) {
+      g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
+      g.beginPath(); f.forEach((j, k) => k ? g.lineTo(...P[j]) : g.moveTo(...P[j])); g.stroke();
+    }
+  });
+  g.fillStyle = AV.skin; g.beginPath(); palm.forEach((i, k) => k ? g.lineTo(...P[i]) : g.moveTo(...P[i])); g.closePath(); g.fill();
+}
+function drawAvatar(g, W, H, F) {
+  const base = drawAvatarBase(g, W, H), L = base.L;
+  const map = (fx, fy) => [W * (0.5 + (fx - 0.5) * 1.25), H * (0.3 + (fy - 0.35) * 1.05)];
+  const hands = [];
+  for (let h = 0; h < 2; h++) {
+    const o = h * HAND_LEN; if (F[o + 65] < 1) continue;
+    const wx = F[o + 63] / 3, wy = F[o + 64] / 3, sc = 0.13;
+    const P = []; for (let j = 0; j < 21; j++) P.push(map(wx + F[o + j * 3] * sc, wy + F[o + j * 3 + 1] * sc));
+    hands.push(P);
+  }
+  const used = [false, false];
+  const arms = hands.map(P => { let side = P[0][0] < W / 2 ? 0 : 1; if (used[side]) side = 1 - side; used[side] = true; return { P, side }; });
+  // الذراع غير المستخدمة تبقى نازلة
+  for (let s = 0; s < 2; s++) if (!used[s]) {
+    const S = base.shoulders[s], dir = s ? 1 : -1, E = [S[0] + dir * 16, S[1] + L * 0.9], Wr = [S[0] + dir * 6, S[1] + L * 1.6];
+    drawArm(g, S, E, Wr);
+    g.fillStyle = AV.skin; g.strokeStyle = AV.skinDark; g.lineWidth = 3; g.beginPath(); g.ellipse(Wr[0], Wr[1] + 12, 14, 18, 0, 0, 7); g.fill(); g.stroke();
+  }
+  for (const { P, side } of arms) {
+    const S = base.shoulders[side], E = elbowIK(S, P[0], L, L * 1.02, side ? 1 : -1);
+    drawArm(g, S, E, P[0]); drawAvHand(g, P);
+  }
+}
 function playSign(v, id) {
-  const c = $("signCanvas"), g = c.getContext("2d"), FL = 2 * HAND_LEN, dur = 1600;
+  const c = $("signCanvas"), g = c.getContext("2d"), FL = 2 * HAND_LEN, dur = 1700;
   const frameAt = (f) => v.slice(f * FL, (f + 1) * FL);
   return new Promise(res => {
     const t0 = performance.now();
@@ -760,15 +882,7 @@ function playSign(v, id) {
       if (id !== signAnim) return res();
       const k = Math.min(1, (now - t0) / dur), fx = k * (T - 1), f0 = Math.floor(fx), f1 = Math.min(T - 1, f0 + 1), a = fx - f0;
       const A = frameAt(f0), B = frameAt(f1), F = A.map((x, i) => x + (B[i] - x) * a);
-      g.fillStyle = "#0b1418"; g.fillRect(0, 0, c.width, c.height);
-      for (let h = 0; h < 2; h++) {
-        const o = h * HAND_LEN; if (F[o + 65] < 1) continue;
-        const wx = F[o + 63] / 3, wy = F[o + 64] / 3, sc = 0.13;
-        const P = []; for (let j = 0; j < 21; j++) P.push([(1 - (wx + F[o + j * 3] * sc)) * c.width, (wy + F[o + j * 3 + 1] * sc) * c.height]);
-        g.strokeStyle = "#2dd4bf"; g.lineWidth = 3;
-        for (const [p, q] of CONN) { g.beginPath(); g.moveTo(P[p][0], P[p][1]); g.lineTo(P[q][0], P[q][1]); g.stroke(); }
-        g.fillStyle = "#fff"; for (const [x, y] of P) { g.beginPath(); g.arc(x, y, 3.5, 0, 7); g.fill(); }
-      }
+      drawAvatar(g, c.width, c.height, F);
       k < 1 ? requestAnimationFrame(step) : res();
     };
     requestAnimationFrame(step);
@@ -918,6 +1032,7 @@ function buildCost() {
   let total = 0;
   const rows = CONFIG.costs.map(([n, q, p]) => { total += q * p; return `<tr><td>${n}</td><td>${q}</td><td>${q * p}</td></tr>`; }).join("");
   $("costTable").innerHTML = `<thead><tr><th>القطعة</th><th>العدد</th><th>التكلفة (ريال)</th></tr></thead><tbody>${rows}<tr><td><b>الإجمالي التقريبي</b></td><td></td><td><b>${total}</b></td></tr></tbody>`;
+  if ($("kpiCost")) $("kpiCost").textContent = "≈ " + total;
 }
 
 /* ====================== الفيديو والفريق ====================== */
