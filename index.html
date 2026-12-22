@@ -1034,7 +1034,7 @@ function sampleHand(hd, u) {     // u من 0 إلى 1
 const REST_HAND = [[0,0],[-.3,.22],[-.42,.48],[-.46,.7],[-.47,.88],[-.2,.9],[-.22,1.22],[-.2,1.42],[-.17,1.58],[0,.98],[0,1.32],[.02,1.54],[.04,1.72],[.18,.92],[.2,1.24],[.22,1.43],[.23,1.58],[.34,.8],[.38,1.04],[.4,1.2],[.41,1.33]];
 function restPose(side) {
   const sx = side ? AVW * 0.63 : AVW * 0.37, dir = side ? 1 : -1;
-  const wr = [sx, AVH * 0.86];
+  const wr = [sx, AVH * 0.76];
   const sc = 22;
   return REST_HAND.map(([x, y], j) => [wr[0] + x * sc * 0.55 * -dir, wr[1] + y * sc, 0.02 * j]);
 }
@@ -1136,34 +1136,73 @@ function drawArm(g, S, E, Wr) {
 }
 function drawAvHand(g, P, side) {
   const accent = side ? "#f59e0b" : AV.glow;
+  const sub = (a, b) => [a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0)];
+  const len3 = (a) => Math.hypot(a[0], a[1], a[2]) || 1e-6;
+  const ang3 = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (len3(a) * len3(b)))));
   const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 1;
-  const palmZ = (P[0][2] + P[5][2] + P[17][2]) / 3;
-  const fingers = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
-  const fz = fingers.map(f => (P[f[2]][2] + P[f[3]][2]) / 2);
-  const order = fingers.map((f, i) => i).sort((a, b) => fz[b] - fz[a]);
-  const drawFinger = (i) => {
-    const f = fingers[i], w = pl * (i === 0 ? 0.2 : i === 4 ? 0.14 : 0.165);
-    g.lineCap = "round";
-    for (let s = 0; s < 3; s++) {
-      const A = P[f[s]], B = P[f[s + 1]];
-      // هيكل داكن + غطاء أبيض لكل عقلة (شكل آلي)
-      g.strokeStyle = AV.joint; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
-      const m0 = lerpP(A, B, 0.22), m1 = lerpP(A, B, 0.78);
-      g.strokeStyle = s === 2 ? AV.shell : AV.shellMid; g.lineWidth = w * 0.78; g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
-    }
-    const tip = P[f[3]]; g.fillStyle = accent; g.beginPath(); g.arc(tip[0], tip[1], w * 0.26, 0, 7); g.fill();   // طرف مضيء
+  const Q = P.map(p => [p[0], p[1], (p[2] || 0) * pl]);           // نقاط ثلاثية الأبعاد بنفس المقياس
+  // اتجاه الكف ودورانه
+  let ux = P[9][0] - P[0][0], uy = P[9][1] - P[0][1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+  const vx = -uy, vy = ux;
+  const ts = ((P[5][0] - P[17][0]) * vx + (P[5][1] - P[17][1]) * vy) >= 0 ? 1 : -1;   // جهة الإبهام
+  const L = Math.max(pl * 1.45, 44);                                    // طول الكف الظاهر
+  const pw = L * 0.82, ph = L * 0.92;
+  const at = (a, b) => [P[0][0] + ux * a + vx * b, P[0][1] + uy * a + vy * b];
+  const rot = (dx, dy, t) => [dx * Math.cos(t) - dy * Math.sin(t), dx * Math.sin(t) + dy * Math.cos(t)];
+  // ثني كل أصبع (0 مفرود ← 1 مقبوض) من التسجيل
+  const curlOf = (f) => {
+    const a = ang3(sub(Q[f[1]], Q[f[0]]), sub(Q[f[0]], Q[0]));
+    const b = ang3(sub(Q[f[2]], Q[f[1]]), sub(Q[f[1]], Q[f[0]]));
+    const c = ang3(sub(Q[f[3]], Q[f[2]]), sub(Q[f[2]], Q[f[1]]));
+    return Math.max(0, Math.min(1, (a + b + c) / 3.6));
   };
-  const behind = order.filter(i => fz[i] > palmZ + 0.05), front = order.filter(i => fz[i] <= palmZ + 0.05);
-  behind.forEach(drawFinger);
-  const palmIdx = [0, 1, 5, 9, 13, 17];
-  const palmPath = () => { g.beginPath(); palmIdx.forEach((i, k) => k ? g.lineTo(P[i][0], P[i][1]) : g.moveTo(P[i][0], P[i][1])); g.closePath(); };
-  g.lineJoin = "round";
-  g.strokeStyle = AV.joint; g.lineWidth = pl * 0.24; palmPath(); g.stroke();
-  g.fillStyle = shellGrad(g, P[5][0], P[5][1], P[0][0], P[0][1]); g.strokeStyle = AV.shell; g.lineWidth = pl * 0.14; palmPath(); g.stroke(); palmPath(); g.fill();
-  // مفاصل البراجم
-  const pc = handCenter(P); g.strokeStyle = accent; g.lineWidth = 2.5; g.beginPath(); g.arc(pc[0], pc[1], pl * 0.16, 0, 7); g.stroke();
-  for (const k of [5, 9, 13, 17]) { g.fillStyle = AV.jointMid; g.beginPath(); g.arc(P[k][0], P[k][1], pl * 0.07, 0, 7); g.fill(); }
-  front.forEach(drawFinger);
+  const seg = (A, B, w, last) => {
+    g.lineCap = "round";
+    g.strokeStyle = AV.joint; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+    const m0 = lerpP(A, B, 0.2), m1 = lerpP(A, B, 0.8);
+    g.strokeStyle = last ? "#ffffff" : AV.shellMid; g.lineWidth = w * 0.76; g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
+  };
+  // الأصابع الأربعة: تطلع من أعلى الكف بشكل مروحة، وطولها الظاهر حسب الثني
+  const F4 = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
+  const across = [0.36, 0.12, -0.12, -0.36], spread = [-0.14, -0.04, 0.06, 0.17], lenK = [0.95, 1.05, 0.98, 0.78];
+  F4.forEach((f, i) => {
+    const curl = curlOf(f), w = L * (i === 3 ? 0.15 : 0.175);
+    let base = at(ph * 0.94, across[i] * pw * ts);
+    let dir = rot(ux, uy, -spread[i] * ts);
+    const segs = [0.44, 0.3, 0.24].map(s => s * L * lenK[i]);
+    let cum = 0, A = base;
+    segs.forEach((sl, k) => {
+      cum += curl * [1.0, 1.35, 0.9][k];
+      const vis = sl * Math.max(0.18, Math.cos(Math.min(cum, 1.45)));    // المقبوض يقصر (يتجه للكف)
+      const B = [A[0] + dir[0] * vis, A[1] + dir[1] * vis];
+      seg(A, B, w * (1 - k * 0.1), k === 2);
+      A = B;
+    });
+    g.fillStyle = accent; g.beginPath(); g.arc(A[0], A[1], w * 0.25, 0, 7); g.fill();
+  });
+  // الكف
+  const c0 = at(0, 0), ang = Math.atan2(uy, ux);
+  g.save(); g.translate(c0[0], c0[1]); g.rotate(ang);
+  g.fillStyle = AV.joint; rrect(g, -L * 0.08, -pw / 2 - 3, ph + 6, pw + 6, L * 0.24); g.fill();
+  const gr = g.createLinearGradient(0, -pw / 2, 0, pw / 2); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, AV.shellMid);
+  g.fillStyle = gr; rrect(g, -L * 0.05, -pw / 2, ph, pw, L * 0.22); g.fill();
+  g.strokeStyle = AV.shellDark; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ph * 0.72, -pw * 0.42); g.lineTo(ph * 0.72, pw * 0.42); g.stroke();
+  g.restore();
+  for (let i = 0; i < 4; i++) { const k = at(ph * 0.9, across[i] * pw * ts); g.fillStyle = AV.jointMid; g.beginPath(); g.arc(k[0], k[1], L * 0.06, 0, 7); g.fill(); }
+  const pc = at(ph * 0.45, 0); g.strokeStyle = accent; g.lineWidth = 2.5; g.beginPath(); g.arc(pc[0], pc[1], L * 0.15, 0, 7); g.stroke();
+  // الإبهام: يطلع من جنب الكف، باتجاهه الحقيقي من التسجيل
+  const tb = at(ph * 0.3, ts * pw * 0.5);
+  let tdx = P[4][0] - P[1][0], tdy = P[4][1] - P[1][1]; const tl = Math.hypot(tdx, tdy) || 1; tdx /= tl; tdy /= tl;
+  const outward = rot(ux, uy, -ts * 0.9);
+  let td = [outward[0] * 0.45 + tdx * 0.55, outward[1] * 0.45 + tdy * 0.55]; const tdl = Math.hypot(td[0], td[1]) || 1; td = [td[0] / tdl, td[1] / tdl];
+  const tcurl = curlOf([1, 2, 3, 4]);
+  let A = tb; const tw = L * 0.19;
+  [0.36, 0.3, 0.24].forEach((s, k) => {
+    const d2 = rot(td[0], td[1], ts * tcurl * 0.5 * (k + 1));
+    const B = [A[0] + d2[0] * s * L, A[1] + d2[1] * s * L];
+    seg(A, B, tw * (1 - k * 0.1), k === 2); A = B;
+  });
+  g.fillStyle = accent; g.beginPath(); g.arc(A[0], A[1], tw * 0.25, 0, 7); g.fill();
 }
 function drawAvatarFrame(g, poses, tm, active) {
   g.setTransform(g.canvas.width / AVW, 0, 0, g.canvas.height / AVH, 0, 0);
@@ -1188,7 +1227,7 @@ function declutter(poses) {
   for (let side = 0; side < 2; side++) {          // بعيد عن الوجه
     const ps = poses[side]; if (!ps) continue;
     const c = handCenter(ps.P), hr = handRadius(ps.P) * 0.75;
-    const need = faceR + hr * 0.55, dx = c[0] - face[0], dy = c[1] - face[1], d = Math.hypot(dx, dy) || 1;
+    const need = faceR + hr * 0.8, dx = c[0] - face[0], dy = c[1] - face[1], d = Math.hypot(dx, dy) || 1;
     if (d < need) {
       const dir = side ? 1 : -1, push = need - d;
       ps.P = shiftHand(ps.P, dir * push * 0.9, push * 0.45);
