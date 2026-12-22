@@ -309,8 +309,12 @@
           </div>
           <div id="signShow" class="hidden" style="margin-top:12px;text-align:center">
             <div class="small">المترجم الافتراضي يؤدي الإشارة للأصم:</div>
-            <canvas id="signCanvas" width="480" height="400" style="width:100%;max-width:420px;border-radius:16px;border:1px solid var(--line)"></canvas>
+            <canvas id="signCanvas" width="960" height="800" style="width:100%;max-width:420px;border-radius:16px;border:1px solid var(--line)"></canvas>
             <div id="signLabel" style="font-weight:700;color:var(--brand);font-size:22px"></div>
+            <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+              <button class="btn ghost" id="avReplay" style="padding:6px 14px;font-size:14px">🔁 إعادة</button>
+              <button class="btn ghost" id="avSlow" style="padding:6px 14px;font-size:14px">🐢 أبطأ</button>
+            </div>
           </div>
           <div class="chat" id="chat"></div>
           <p class="small" id="vocab"></p>
@@ -964,105 +968,275 @@ async function showSignsFor(text) {
   setStatus("");
   const id = ++signAnim;
   $("signShow").classList.remove("hidden");
+  avLastText = text;
   for (let rep = 0; rep < 2; rep++)
-    for (const w of ws) { if (id !== signAnim) return; $("signLabel").textContent = w; await playSign(bestSample(w).v, id); await sleep(350); }
+    for (const w of ws) { if (id !== signAnim) return; $("signLabel").textContent = w; await playSign(w, id); await sleep(120); }
+  if (id === signAnim) avIdle();
 }
-/* ---------- المترجم الافتراضي: شخصية تؤدي الإشارة من العينات المسجلة ---------- */
-const AV = { skin: "#f0c6a0", skinDark: "#b97f58", shirt: "#1d7a72", shirtDark: "#0e4a45", sleeve: "#2a9a8f", hair: "#2b2320" };
-function drawAvatarBase(g, W, H) {
-  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#f3f8f6"); bg.addColorStop(1, "#dcebe6");
+/* ---------- المترجم الافتراضي (v2): حركة ناعمة ودقيقة من العينات المسجلة ---------- */
+const AV = { shell: "#f4f6f7", shellMid: "#dfe4e7", shellDark: "#b9c2c8", line: "#9aa6ad", joint: "#22292e", jointMid: "#3a444b", visor: "#0d1418", glow: "#2dd4bf", glowSoft: "rgba(45,212,191,.35)" };
+const AVW = 480, AVH = 400;          // أبعاد الرسم المنطقية (الكانفس ضعفها للوضوح)
+let avSpeed = 1, avLastText = "", avPrevElbow = [null, null];
+const smooth01 = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+const lerpP = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+function rrect(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function shellGrad(g, x0, y0, x1, y1) { const gr = g.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.55, AV.shell); gr.addColorStop(1, AV.shellMid); return gr; }
+function catmull(p0, p1, p2, p3, t) {   // منحنى ناعم يمر بكل الإطارات
+  const t2 = t * t, t3 = t2 * t;
+  return 0.5 * (2 * p1 + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3);
+}
+/* تجهيز الإشارة: متوسط أقرب العينات + تنعيم + تعبئة الإطارات اللي اختفت فيها اليد */
+function prepSign(word) {
+  const ss = samples.filter(s => s.w === word);
+  const med = bestSample(word);
+  const pick = ss.map(s => ({ s, d: dist(s.v, med.v) })).sort((a, b) => a.d - b.d).slice(0, 3).map(o => o.s.v);
+  const FL = 2 * HAND_LEN, hands = [];
+  for (let h = 0; h < 2; h++) {
+    const o = h * HAND_LEN, frames = [], pres = [];
+    for (let f = 0; f < T; f++) {
+      const vals = pick.filter(v => v[f * FL + o + 65] >= 1);
+      pres.push(vals.length / pick.length);
+      if (!vals.length) { frames.push(null); continue; }
+      const fr = new Array(65).fill(0);
+      for (const v of vals) for (let i = 0; i < 65; i++) fr[i] += v[f * FL + o + i] / vals.length;
+      frames.push(fr);
+    }
+    if (!frames.some(Boolean)) { hands.push(null); continue; }
+    // تعبئة الإطارات الفاضية بأقرب إطار فيه اليد (عشان ما تقفز للصفر)
+    for (let f = 0; f < T; f++) if (!frames[f]) {
+      let k = 1; while (!frames[f - k] && !frames[f + k]) k++;
+      frames[f] = (frames[f - k] || frames[f + k]).slice();
+    }
+    // تنعيم خفيف عبر الزمن لإزالة الرجفة
+    const sm = frames.map((fr, f) => fr.map((x, i) => {
+      const a = frames[Math.max(0, f - 1)][i], c = frames[Math.min(T - 1, f + 1)][i];
+      return 0.25 * a + 0.5 * x + 0.25 * c;
+    }));
+    const avgX = sm.reduce((s, fr) => s + fr[63], 0) / T / 3;
+    hands.push({ frames: sm, pres, avgX });
+  }
+  // كل يد تاخذ جهة ثابتة طول الإشارة (ما تتبدل اليدين بالنص)
+  const live = hands.map((hd, h) => hd && { ...hd, h }).filter(Boolean).sort((a, b) => a.avgX - b.avgX);
+  live.forEach((hd, i) => hd.side = live.length === 1 ? (hd.avgX < 0.5 ? 0 : 1) : i);
+  return live;
+}
+function sampleHand(hd, u) {     // u من 0 إلى 1
+  const x = u * (T - 1), i = Math.min(T - 2, Math.floor(x)), t = x - i;
+  const F = (k) => hd.frames[Math.max(0, Math.min(T - 1, k))];
+  const A = F(i - 1), B = F(i), C = F(i + 1), D = F(i + 2);
+  const out = new Array(65);
+  for (let j = 0; j < 65; j++) out[j] = catmull(A[j], B[j], C[j], D[j], t);
+  const P = (k) => hd.pres[Math.max(0, Math.min(T - 1, k))];
+  const pr = Math.max(0, Math.min(1, catmull(P(i - 1), P(i), P(i + 1), P(i + 2), t)));
+  return { F: out, pr: smooth01(pr * 1.4 - 0.2) };
+}
+/* شكل اليد وهي مرتاحة جنب الجسم */
+const REST_HAND = [[0,0],[-.3,.22],[-.42,.48],[-.46,.7],[-.47,.88],[-.2,.9],[-.22,1.22],[-.2,1.42],[-.17,1.58],[0,.98],[0,1.32],[.02,1.54],[.04,1.72],[.18,.92],[.2,1.24],[.22,1.43],[.23,1.58],[.34,.8],[.38,1.04],[.4,1.2],[.41,1.33]];
+function restPose(side) {
+  const sx = side ? AVW * 0.63 : AVW * 0.37, dir = side ? 1 : -1;
+  const wr = [sx, AVH * 0.86];
+  const sc = 22;
+  return REST_HAND.map(([x, y], j) => [wr[0] + x * sc * 0.55 * -dir, wr[1] + y * sc, 0.02 * j]);
+}
+function signPose(F) {
+  const wx = F[63] / 3, wy = F[64] / 3, sc = 0.095;
+  const map = (fx, fy) => [AVW * (0.5 + (fx - 0.5) * 1.25), AVH * (0.3 + (fy - 0.35) * 1.05)];
+  const P = [];
+  for (let j = 0; j < 21; j++) { const m = map(wx + F[j * 3] * sc, wy + F[j * 3 + 1] * sc); P.push([m[0], m[1], F[j * 3 + 2]]); }
+  return P;
+}
+function drawAvatarBase(g, tm, st) {
+  const W = AVW, H = AVH;
+  const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#e9eef0"); bg.addColorStop(1, "#cdd8db");
   g.fillStyle = bg; g.fillRect(0, 0, W, H);
-  const cx = W / 2, sy = H * 0.56;
-  // الجسم
-  g.fillStyle = AV.shirt; g.beginPath();
-  g.moveTo(cx - W * 0.2, sy); g.quadraticCurveTo(cx - W * 0.28, sy + 6, cx - W * 0.29, H); g.lineTo(cx + W * 0.29, H);
-  g.quadraticCurveTo(cx + W * 0.28, sy + 6, cx + W * 0.2, sy); g.closePath(); g.fill();
-  // الرقبة
-  g.fillStyle = AV.skinDark; g.fillRect(cx - 17, H * 0.43, 34, H * 0.15);
-  g.fillStyle = AV.shirtDark; g.beginPath(); g.moveTo(cx - 30, sy); g.lineTo(cx, sy + 28); g.lineTo(cx + 30, sy); g.closePath(); g.fill();
+  const glowR = g.createRadialGradient(W / 2, H * 0.45, 20, W / 2, H * 0.45, W * 0.55); glowR.addColorStop(0, "rgba(45,212,191,.10)"); glowR.addColorStop(1, "rgba(45,212,191,0)");
+  g.fillStyle = glowR; g.fillRect(0, 0, W, H);
+  const breath = Math.sin(tm * 1.7) * 1.2;
+  const cx = W / 2, sy = H * 0.56 + breath;
+  // الرقبة الميكانيكية
+  g.fillStyle = AV.joint; rrect(g, cx - 20, H * 0.42 + breath, 40, H * 0.16, 8); g.fill();
+  g.strokeStyle = AV.jointMid; g.lineWidth = 3;
+  for (let i = 0; i < 4; i++) { const y = H * 0.45 + i * 11 + breath; g.beginPath(); g.moveTo(cx - 16, y); g.lineTo(cx + 16, y); g.stroke(); }
+  // الجذع
+  g.fillStyle = AV.joint; g.beginPath(); g.ellipse(cx, H, W * 0.27, 30, 0, Math.PI, 0); g.fill();
+  g.fillStyle = shellGrad(g, cx - W * 0.25, sy, cx + W * 0.25, H);
+  g.beginPath();
+  g.moveTo(cx - W * 0.17, sy); g.quadraticCurveTo(cx, sy - 14, cx + W * 0.17, sy);
+  g.quadraticCurveTo(cx + W * 0.25, sy + 4, cx + W * 0.24, sy + 60); g.lineTo(cx + W * 0.2, H); g.lineTo(cx - W * 0.2, H); g.lineTo(cx - W * 0.24, sy + 60);
+  g.quadraticCurveTo(cx - W * 0.25, sy + 4, cx - W * 0.17, sy); g.closePath(); g.fill();
+  g.strokeStyle = AV.shellDark; g.lineWidth = 1.5; g.stroke();
+  // خطوط الألواح
+  g.strokeStyle = AV.line; g.lineWidth = 1.2; g.beginPath(); g.moveTo(cx - W * 0.2, sy + 40); g.quadraticCurveTo(cx, sy + 30, cx + W * 0.2, sy + 40); g.stroke();
+  // لوحة الصدر المضيئة
+  const px = cx - W * 0.12, py = sy + 52, pw = W * 0.24, ph = H - py - 8;
+  g.fillStyle = AV.visor; rrect(g, px, py, pw, ph + 20, 18); g.fill();
+  g.save(); rrect(g, px, py, pw, ph + 20, 18); g.clip();
+  const amp = 5 + st.active * 9;
+  for (let k = 0; k < 3; k++) {
+    g.strokeStyle = k ? "rgba(45,212,191,.35)" : AV.glow; g.lineWidth = k ? 2 : 3;
+    g.beginPath();
+    for (let x = 0; x <= pw; x += 4) { const y = py + ph * 0.55 + Math.sin(x / 18 + tm * (2.2 + st.active * 3) + k) * amp * (1 - k * 0.25); x ? g.lineTo(px + x, y) : g.moveTo(px + x, y); }
+    g.stroke();
+  }
+  g.restore();
+  g.fillStyle = AV.glow; g.font = "bold 15px 'DejaVu Sans', sans-serif"; g.textAlign = "center"; g.fillText("تواصل", cx, sy + 40);
   // الرأس
-  const hy = H * 0.3, r = H * 0.13;
-  g.fillStyle = AV.skin; g.beginPath(); g.ellipse(cx, hy, r * 0.88, r, 0, 0, 7); g.fill();
-  g.fillStyle = AV.hair; g.beginPath(); g.ellipse(cx, hy - r * 0.45, r * 0.92, r * 0.62, 0, Math.PI, 0); g.fill();
-  g.fillRect(cx - r * 0.92, hy - r * 0.5, r * 0.18, r * 0.45); g.fillRect(cx + r * 0.74, hy - r * 0.5, r * 0.18, r * 0.45);
-  // الوجه
-  g.fillStyle = "#2b2320";
-  g.beginPath(); g.arc(cx - r * 0.35, hy + r * 0.05, 4.2, 0, 7); g.arc(cx + r * 0.35, hy + r * 0.05, 4.2, 0, 7); g.fill();
-  g.strokeStyle = "#2b2320"; g.lineWidth = 2.5; g.lineCap = "round";
-  g.beginPath(); g.moveTo(cx - r * 0.5, hy - r * 0.18); g.lineTo(cx - r * 0.2, hy - r * 0.22); g.moveTo(cx + r * 0.5, hy - r * 0.18); g.lineTo(cx + r * 0.2, hy - r * 0.22); g.stroke();
-  g.strokeStyle = "#a0523d"; g.lineWidth = 3; g.beginPath(); g.arc(cx, hy + r * 0.32, r * 0.28, 0.15 * Math.PI, 0.85 * Math.PI); g.stroke();
-  return { shoulders: [[cx - W * 0.19, sy + 8], [cx + W * 0.19, sy + 8]], L: H * 0.19 };
+  const hy = H * 0.29 + breath * 0.6, r = H * 0.15;
+  g.save(); g.translate(cx, hy + r); g.rotate(st.tilt); g.translate(-cx, -(hy + r));
+  // سماعات الأذن المضيئة
+  for (const s of [-1, 1]) {
+    g.fillStyle = AV.joint; g.beginPath(); g.ellipse(cx + s * r * 0.98, hy + 4, 12, 18, 0, 0, 7); g.fill();
+    g.strokeStyle = AV.glow; g.globalAlpha = 0.6 + 0.4 * st.active; g.lineWidth = 3; g.beginPath(); g.ellipse(cx + s * r * 0.98, hy + 4, 7, 12, 0, 0, 7); g.stroke(); g.globalAlpha = 1;
+  }
+  g.fillStyle = shellGrad(g, cx - r, hy - r, cx + r, hy + r); g.beginPath(); g.ellipse(cx, hy, r * 0.92, r, 0, 0, 7); g.fill();
+  g.strokeStyle = AV.shellDark; g.lineWidth = 1.5; g.stroke();
+  // شاشة الوجه
+  g.fillStyle = AV.visor; g.beginPath(); g.ellipse(cx, hy + r * 0.12, r * 0.74, r * 0.62, 0, 0, 7); g.fill();
+  g.fillStyle = "rgba(255,255,255,.07)"; g.beginPath(); g.ellipse(cx - r * 0.2, hy - r * 0.18, r * 0.42, r * 0.16, -0.25, 0, 7); g.fill();
+  // العيون المضيئة (قوسين مبتسمين) مع رمش
+  const blink = (tm % 3.7) < 0.13 ? 0.2 : 1;
+  g.shadowColor = AV.glow; g.shadowBlur = 12; g.strokeStyle = AV.glow; g.lineCap = "round"; g.lineWidth = 6;
+  for (const s of [-1, 1]) {
+    const ex = cx + s * r * 0.32 + st.look, ey = hy + r * 0.06 - st.active * 3;
+    g.beginPath(); g.ellipse(ex, ey + 6, r * 0.16, r * 0.2 * blink, 0, Math.PI * 1.08, Math.PI * 1.92); g.stroke();
+  }
+  // الفم: موجة صوت تتحرك وقت الإشارة
+  g.lineWidth = 3;
+  const mw = r * 0.34, my = hy + r * 0.46;
+  g.beginPath();
+  for (let i = 0; i <= 12; i++) { const x = cx - mw / 2 + (mw * i) / 12; const y = my + Math.sin(i * 1.3 + tm * 14) * 4 * st.active; i ? g.lineTo(x, y) : g.moveTo(x, y); }
+  g.stroke(); g.shadowBlur = 0;
+  g.restore();
+  return { shoulders: [[cx - W * 0.2, sy + 10], [cx + W * 0.2, sy + 10]], L: H * 0.2 };
 }
-function elbowIK(S, P, L1, L2, side) {
-  let dx = P[0] - S[0], dy = P[1] - S[1], d = Math.hypot(dx, dy) || 1;
+function elbowIK(S, Wr, L1, L2, side, prev) {
+  const dx = Wr[0] - S[0], dy = Wr[1] - S[1], d = Math.hypot(dx, dy) || 1;
   const dc = Math.min(d, L1 + L2 - 1), base = Math.atan2(dy, dx);
   const a = Math.acos(Math.max(-1, Math.min(1, (L1 * L1 + dc * dc - L2 * L2) / (2 * L1 * dc))));
   const e1 = [S[0] + L1 * Math.cos(base + a), S[1] + L1 * Math.sin(base + a)], e2 = [S[0] + L1 * Math.cos(base - a), S[1] + L1 * Math.sin(base - a)];
-  // الكوع يكون للأسفل وللخارج
-  const score = (e) => e[1] + side * (e[0] - S[0]) * 0.6;
-  return score(e1) > score(e2) ? e1 : e2;
+  const dir = side ? 1 : -1;
+  const score = (e) => e[1] + dir * (e[0] - S[0]) * 0.6 - (prev ? Math.hypot(e[0] - prev[0], e[1] - prev[1]) * 0.8 : 0);
+  return score(e1) > score(e2) ? e1 : e2;    // الكوع للأسفل وللخارج، وما يقفز بين الإطارات
 }
+function limb(g, A, B, w) {     // قطعة ذراع بيضاء لامعة
+  const ang = Math.atan2(B[1] - A[1], B[0] - A[0]), len = Math.hypot(B[0] - A[0], B[1] - A[1]);
+  g.save(); g.translate(A[0], A[1]); g.rotate(ang);
+  const gr = g.createLinearGradient(0, -w / 2, 0, w / 2); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.5, AV.shell); gr.addColorStop(1, AV.shellDark);
+  g.fillStyle = gr; rrect(g, -w * 0.15, -w / 2, len + w * 0.3, w, w / 2); g.fill();
+  g.strokeStyle = AV.shellDark; g.lineWidth = 1.2; g.stroke();
+  g.restore();
+}
+function jointDot(g, P, r) { g.fillStyle = AV.joint; g.beginPath(); g.arc(P[0], P[1], r, 0, 7); g.fill(); g.strokeStyle = AV.jointMid; g.lineWidth = 2; g.beginPath(); g.arc(P[0], P[1], r * 0.55, 0, 7); g.stroke(); }
 function drawArm(g, S, E, Wr) {
-  g.lineCap = "round"; g.lineJoin = "round";
-  const cuff = [E[0] + (Wr[0] - E[0]) * 0.45, E[1] + (Wr[1] - E[1]) * 0.45];
-  g.strokeStyle = AV.skinDark; g.lineWidth = 23; g.beginPath(); g.moveTo(...E); g.lineTo(...Wr); g.stroke();
-  g.strokeStyle = AV.skin; g.lineWidth = 18; g.beginPath(); g.moveTo(...E); g.lineTo(...Wr); g.stroke();
-  g.strokeStyle = AV.shirtDark; g.lineWidth = 36; g.beginPath(); g.moveTo(...S); g.lineTo(...E); g.lineTo(...cuff); g.stroke();
-  g.strokeStyle = AV.sleeve; g.lineWidth = 29; g.beginPath(); g.moveTo(...S); g.lineTo(...E); g.lineTo(...cuff); g.stroke();
+  jointDot(g, S, 22);
+  limb(g, S, E, 34);
+  jointDot(g, E, 14);
+  limb(g, E, lerpP(E, Wr, 0.86), 26);
+  jointDot(g, Wr, 10);
 }
-function drawAvHand(g, P) {
-  const palm = [0, 1, 5, 9, 13, 17];
-  g.fillStyle = AV.skin; g.strokeStyle = AV.skinDark; g.lineWidth = 3;
-  g.beginPath(); palm.forEach((i, k) => k ? g.lineTo(...P[i]) : g.moveTo(...P[i])); g.closePath(); g.fill(); g.stroke();
+function drawAvHand(g, P, side) {
+  const accent = side ? "#f59e0b" : AV.glow;
+  const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 1;
+  const palmZ = (P[0][2] + P[5][2] + P[17][2]) / 3;
   const fingers = [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
-  const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]);
-  fingers.forEach((f, i) => {
-    const w = pl * (i === 0 ? 0.24 : i === 4 ? 0.17 : 0.2);
-    for (const [col, lw] of [[AV.skinDark, w + 3], [AV.skin, w]]) {
-      g.strokeStyle = col; g.lineWidth = lw; g.lineCap = "round"; g.lineJoin = "round";
-      g.beginPath(); f.forEach((j, k) => k ? g.lineTo(...P[j]) : g.moveTo(...P[j])); g.stroke();
+  const fz = fingers.map(f => (P[f[2]][2] + P[f[3]][2]) / 2);
+  const order = fingers.map((f, i) => i).sort((a, b) => fz[b] - fz[a]);
+  const drawFinger = (i) => {
+    const f = fingers[i], w = pl * (i === 0 ? 0.2 : i === 4 ? 0.14 : 0.165);
+    g.lineCap = "round";
+    for (let s = 0; s < 3; s++) {
+      const A = P[f[s]], B = P[f[s + 1]];
+      // هيكل داكن + غطاء أبيض لكل عقلة (شكل آلي)
+      g.strokeStyle = AV.joint; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
+      const m0 = lerpP(A, B, 0.22), m1 = lerpP(A, B, 0.78);
+      g.strokeStyle = s === 2 ? AV.shell : AV.shellMid; g.lineWidth = w * 0.78; g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
     }
-  });
-  g.fillStyle = AV.skin; g.beginPath(); palm.forEach((i, k) => k ? g.lineTo(...P[i]) : g.moveTo(...P[i])); g.closePath(); g.fill();
+    const tip = P[f[3]]; g.fillStyle = accent; g.beginPath(); g.arc(tip[0], tip[1], w * 0.26, 0, 7); g.fill();   // طرف مضيء
+  };
+  const behind = order.filter(i => fz[i] > palmZ + 0.05), front = order.filter(i => fz[i] <= palmZ + 0.05);
+  behind.forEach(drawFinger);
+  const palmIdx = [0, 1, 5, 9, 13, 17];
+  const palmPath = () => { g.beginPath(); palmIdx.forEach((i, k) => k ? g.lineTo(P[i][0], P[i][1]) : g.moveTo(P[i][0], P[i][1])); g.closePath(); };
+  g.lineJoin = "round";
+  g.strokeStyle = AV.joint; g.lineWidth = pl * 0.24; palmPath(); g.stroke();
+  g.fillStyle = shellGrad(g, P[5][0], P[5][1], P[0][0], P[0][1]); g.strokeStyle = AV.shell; g.lineWidth = pl * 0.14; palmPath(); g.stroke(); palmPath(); g.fill();
+  // مفاصل البراجم
+  const pc = handCenter(P); g.strokeStyle = accent; g.lineWidth = 2.5; g.beginPath(); g.arc(pc[0], pc[1], pl * 0.16, 0, 7); g.stroke();
+  for (const k of [5, 9, 13, 17]) { g.fillStyle = AV.jointMid; g.beginPath(); g.arc(P[k][0], P[k][1], pl * 0.07, 0, 7); g.fill(); }
+  front.forEach(drawFinger);
 }
-function drawAvatar(g, W, H, F) {
-  const base = drawAvatarBase(g, W, H), L = base.L;
-  const map = (fx, fy) => [W * (0.5 + (fx - 0.5) * 1.25), H * (0.3 + (fy - 0.35) * 1.05)];
-  const hands = [];
-  for (let h = 0; h < 2; h++) {
-    const o = h * HAND_LEN; if (F[o + 65] < 1) continue;
-    const wx = F[o + 63] / 3, wy = F[o + 64] / 3, sc = 0.13;
-    const P = []; for (let j = 0; j < 21; j++) P.push(map(wx + F[o + j * 3] * sc, wy + F[o + j * 3 + 1] * sc));
-    hands.push(P);
-  }
-  const used = [false, false];
-  const arms = hands.map(P => { let side = P[0][0] < W / 2 ? 0 : 1; if (used[side]) side = 1 - side; used[side] = true; return { P, side }; });
-  // الذراع غير المستخدمة تبقى نازلة
-  for (let s = 0; s < 2; s++) if (!used[s]) {
-    const S = base.shoulders[s], dir = s ? 1 : -1, E = [S[0] + dir * 16, S[1] + L * 0.9], Wr = [S[0] + dir * 6, S[1] + L * 1.6];
-    drawArm(g, S, E, Wr);
-    g.fillStyle = AV.skin; g.strokeStyle = AV.skinDark; g.lineWidth = 3; g.beginPath(); g.ellipse(Wr[0], Wr[1] + 12, 14, 18, 0, 0, 7); g.fill(); g.stroke();
-  }
-  for (const { P, side } of arms) {
-    const S = base.shoulders[side], E = elbowIK(S, P[0], L, L * 1.02, side ? 1 : -1);
-    drawArm(g, S, E, P[0]); drawAvHand(g, P);
+function drawAvatarFrame(g, poses, tm, active) {
+  g.setTransform(g.canvas.width / AVW, 0, 0, g.canvas.height / AVH, 0, 0);
+  const wrists = poses.filter(Boolean).map(p => p.P[0]);
+  const look = wrists.length ? Math.max(-2.5, Math.min(2.5, (wrists.reduce((s, w) => s + w[0], 0) / wrists.length - AVW / 2) / 40)) : 0;
+  const base = drawAvatarBase(g, tm, { tilt: look * 0.012 * active, look: look * active, active });
+  const L = base.L;
+  for (let side = 0; side < 2; side++) {
+    const P = poses[side] ? poses[side].P : restPose(side);
+    const S = base.shoulders[side];
+    const E = elbowIK(S, P[0], L, L * 1.02, side, avPrevElbow[side]);
+    avPrevElbow[side] = E;
+    drawArm(g, S, E, P[0]); drawAvHand(g, P, side);
   }
 }
-function playSign(v, id) {
-  const c = $("signCanvas"), g = c.getContext("2d"), FL = 2 * HAND_LEN, dur = 1700;
-  const frameAt = (f) => v.slice(f * FL, (f + 1) * FL);
+/* وضوح اليدين: ما تدخل في بعض ولا تغطي الوجه */
+function handCenter(P) { const ids = [0, 5, 9, 13, 17]; return [ids.reduce((s, i) => s + P[i][0], 0) / 5, ids.reduce((s, i) => s + P[i][1], 0) / 5]; }
+function handRadius(P) { const c = handCenter(P); return Math.max(...P.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))); }
+function shiftHand(P, dx, dy) { return P.map(p => [p[0] + dx, p[1] + dy, p[2]]); }
+function declutter(poses) {
+  const face = [AVW / 2, AVH * 0.29 + AVH * 0.15 * 0.1], faceR = AVH * 0.15 * 1.05;
+  for (let side = 0; side < 2; side++) {          // بعيد عن الوجه
+    const ps = poses[side]; if (!ps) continue;
+    const c = handCenter(ps.P), hr = handRadius(ps.P) * 0.75;
+    const need = faceR + hr * 0.55, dx = c[0] - face[0], dy = c[1] - face[1], d = Math.hypot(dx, dy) || 1;
+    if (d < need) {
+      const dir = side ? 1 : -1, push = need - d;
+      ps.P = shiftHand(ps.P, dir * push * 0.9, push * 0.45);
+    }
+  }
+  if (poses[0] && poses[1]) {                       // اليدين بعيدة عن بعض
+    const a = handCenter(poses[0].P), b = handCenter(poses[1].P);
+    const minD = (handRadius(poses[0].P) + handRadius(poses[1].P)) * 0.95;
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
+    if (d < minD) {
+      const push = (minD - d) / 2, ux = d > 1 ? dx / d : 1, uy = d > 1 ? dy / d : 0;
+      const sx = Math.abs(ux) < 0.35 ? (ux >= 0 ? 1 : -1) * 0.8 : ux;    // نفضّل الإبعاد للجنب
+      poses[0].P = shiftHand(poses[0].P, -sx * push, -uy * push * 0.5);
+      poses[1].P = shiftHand(poses[1].P, sx * push, uy * push * 0.5);
+    }
+  }
+  return poses;
+}
+/* أداء إشارة وحدة: دخول ناعم من وضع الراحة ← الإشارة ← رجوع */
+function playSign(word, id) {
+  const c = $("signCanvas"), g = c.getContext("2d");
+  const hands = prepSign(word);
+  const IN = 320, OUT = 320, MAIN = 1900 * avSpeed, total = IN + MAIN + OUT;
   return new Promise(res => {
     const t0 = performance.now();
     const step = (now) => {
       if (id !== signAnim) return res();
-      const k = Math.min(1, (now - t0) / dur), fx = k * (T - 1), f0 = Math.floor(fx), f1 = Math.min(T - 1, f0 + 1), a = fx - f0;
-      const A = frameAt(f0), B = frameAt(f1), F = A.map((x, i) => x + (B[i] - x) * a);
-      drawAvatar(g, c.width, c.height, F);
-      k < 1 ? requestAnimationFrame(step) : res();
+      const t = now - t0;
+      const u = Math.max(0, Math.min(1, (t - IN) / MAIN));
+      const ue = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;            // تسارع وتباطؤ طبيعي
+      const env = smooth01(t / IN) * smooth01((total - t) / OUT);
+      const poses = [null, null];
+      for (const hd of hands) {
+        const { F, pr } = sampleHand(hd, ue * 0.6 + u * 0.4);
+        const k = pr * env, S = signPose(F), R = restPose(hd.side);
+        poses[hd.side] = { P: S.map((p, j) => [R[j][0] + (p[0] - R[j][0]) * k, R[j][1] + (p[1] - R[j][1]) * k, R[j][2] + (p[2] - R[j][2]) * k]) };
+      }
+      drawAvatarFrame(g, declutter(poses), now / 1000, env);
+      t < total ? requestAnimationFrame(step) : res();
     };
     requestAnimationFrame(step);
   });
 }
+function avIdle() { const c = $("signCanvas"); if (c) drawAvatarFrame(c.getContext("2d"), [null, null], performance.now() / 1000, 0); }
+
+window.twShowSigns = (t) => showSignsFor(t);
+$("avReplay").onclick = () => { if (avLastText) showSignsFor(avLastText); };
+$("avSlow").onclick = () => { avSpeed = avSpeed === 1 ? 1.7 : 1; $("avSlow").textContent = avSpeed === 1 ? "🐢 أبطأ" : "🐇 عادي"; };
 
 /* ====================== تبويب: تعليم ====================== */
 async function doRecord() {
