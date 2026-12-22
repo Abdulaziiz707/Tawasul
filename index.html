@@ -3,8 +3,16 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>تواصل | قفاز ذكي لترجمة لغة الإشارة</title>
-<meta name="description" content="مشروع تواصل: قفاز ذكي ونموذج أولي بالكاميرا يترجم لغة الإشارة إلى صوت عربي.">
+<title>تواصل | كاونتر ذكي لترجمة لغة الإشارة</title>
+<meta name="description" content="تواصل: كاونتر ذكي في الجهات الحكومية يترجم لغة الإشارة إلى نص وصوت عربي، ويحوّل كلام الموظف إلى نص وإشارة.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1d7a72">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="تواصل">
+<script>try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -99,6 +107,94 @@
   .kpi div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;text-align:center}
   .kpi b{display:block;font-size:28px;color:var(--brand)}
   footer{background:#0b1418;color:#cbd5e1;padding:30px 0;font-size:14px}
+  /* ===== وضع الكاونتر ===== */
+  .counter{position:fixed;inset:0;z-index:100;background:#0f1d20;display:flex;flex-direction:column;color:#fff}
+  .cbar{display:flex;align-items:center;gap:12px;padding:10px 16px;background:#0b1517;border-bottom:1px solid #22383b}
+  .cbar b{font-size:18px}.cbar .sp{flex:1;color:#9fb8b4;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+  .cbar .btn{padding:8px 14px;font-size:14px;border-color:#3b5a5e;color:#d6ecea}
+  .csplit{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:10px;min-height:0}
+  @media (orientation:portrait){.csplit{grid-template-columns:1fr;grid-template-rows:1.25fr 1fr}}
+  .cside{border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+  .cside.deaf{background:var(--bg);color:var(--ink)}
+  .cside.staff{background:var(--card);color:var(--ink);transition:transform .4s}
+  .cside.staff.flipped{transform:rotate(180deg)}
+  .chead{font-weight:700;font-size:15px;color:var(--muted);display:flex;justify-content:space-between;align-items:center}
+  .cbig{font-size:clamp(26px,4vw,46px);font-weight:700;line-height:1.35;text-align:center;padding:14px;border-radius:16px;background:var(--brand-soft);color:var(--brand);min-height:90px;display:flex;align-items:center;justify-content:center}
+  .cbig.dark{background:#173b3f;color:#fff}
+  .cbig.pulse{animation:cpulse .9s}
+  @keyframes cpulse{0%{transform:scale(.96);opacity:.4}100%{transform:scale(1);opacity:1}}
+  .cdeafgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:10px;align-items:start}
+  @media (max-width:900px){.cdeafgrid{grid-template-columns:1fr}}
+  #cDeaf .stage{aspect-ratio:4/3;width:100%}
+  #cDeaf #signShow{margin-top:0!important}
+  #cDeaf #signCanvas{max-width:100%!important}
+  .cbtn{width:100%;justify-content:center;font-size:22px!important;padding:16px!important}
+  .cquick{display:flex;flex-wrap:wrap;gap:8px}
+  .cquick button{border:1.5px solid var(--line);background:var(--card);color:var(--brand);border-radius:999px;padding:8px 14px;font:inherit;font-size:16px;cursor:pointer}
+  .clog{display:flex;flex-direction:column;gap:6px;font-size:15px}
+  .clog div{padding:6px 12px;border-radius:12px;background:rgba(128,128,128,.12)}
+  .clog div.s{background:var(--brand-soft)}
+  /* ===== شاشة التطبيق الرئيسية ===== */
+  .apphome{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#2a7d75,#1b4f53);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:18px;text-align:center}
+  .apphome img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .apphome h1{margin:0;font-size:38px}.apphome p{margin:0;opacity:.9}
+  .tiles{display:grid;grid-template-columns:repeat(2,minmax(140px,220px));gap:14px;margin-top:8px}
+  .tile{background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.25);color:#fff;border-radius:20px;padding:22px 12px;font:inherit;font-size:18px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:8px}
+  .tile span{font-size:34px}.tile:hover{background:rgba(255,255,255,.2)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:120;background:#173b3f;color:#fff;padding:12px 18px;border-radius:14px;max-width:92vw;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:15px}
+
+  /* ===== الوضع الليلي ===== */
+  [data-theme=dark]{--bg:#0f1719;--card:#162225;--ink:#e6efed;--muted:#9db0ac;--line:#26363a;--brand:#5cc2b5;--brand-2:#7fd6ca;--brand-soft:#1b3337;--warn-soft:#2a2214;--good:#4ade80;--bad:#f87171;--warn:#fbbf24}
+  [data-theme=dark] body{background:var(--bg)}
+  [data-theme=dark] nav{background:rgba(15,23,25,.94)!important;border-color:var(--line)}
+  [data-theme=dark] th{background:#1d2c30!important}
+  [data-theme=dark] .tabs{background:#1d2c30!important}
+  [data-theme=dark] .tabs button.on{background:var(--card)}
+  [data-theme=dark] .chip,[data-theme=dark] select,[data-theme=dark] input[type=text],[data-theme=dark] input[type=number]{background:var(--card);color:var(--ink);border-color:var(--line)}
+  [data-theme=dark] .bub.voice{background:#1d2c30;color:var(--ink)}
+  [data-theme=dark] .note{background:#2a2214;border-color:#4a3a18;color:#f3d9a4}
+  [data-theme=dark] header.hero{background:linear-gradient(135deg,#1e5c56,#173f43 60%,#12302f)}
+  [data-theme=dark] .btn.light{background:#e6efed;color:#12302f}
+  [data-theme=dark] .cbig{background:#1b3337;color:#7fd6ca}
+  [data-theme=dark] tr[style*="brand-soft"]{background:#1b3337!important}
+  body,.card,nav,.btn,.chip,table,th,td{transition:background-color .35s,color .35s,border-color .35s}
+  .btn:active{transform:scale(.97)}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  .fadein{animation:fadein .28s ease-out}@keyframes fadein{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  /* ===== وضع التطبيق ===== */
+  .appbar{display:none}
+  body.app-mode nav, body.app-mode header.hero, body.app-mode footer, body.app-mode > section:not(#try){display:none!important}
+  body.app-mode .appbar{display:flex;position:sticky;top:0;z-index:30;align-items:center;gap:10px;padding:10px 16px;background:var(--card);border-bottom:1px solid var(--line)}
+  body.app-mode .appbar b{flex:1;font-size:18px;color:var(--brand)}
+  body.app-mode #try{border:0!important;padding-top:18px}
+  body.app-mode #try .lead{display:none}
+  .iconbtn{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:8px 12px;font:inherit;font-size:15px;cursor:pointer}
+  /* شرح الاستخدام */
+  .howto{border:1px dashed var(--line);border-radius:14px;padding:10px 14px;margin:10px 0;font-size:14px;color:var(--muted)}
+  .howto summary{cursor:pointer;color:var(--brand);font-weight:700}
+  .howto ol{margin:8px 0 0;padding-right:20px}
+  /* الشاشة الرئيسية الجديدة */
+  .apphome{justify-content:flex-start!important;overflow:auto;padding:28px 18px 110px!important}
+  [data-theme=dark] .apphome{background:linear-gradient(160deg,#173f43,#0f1719)}
+  .apphome .top{width:100%;max-width:760px;display:flex;justify-content:space-between}
+  .apphome .top button{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:12px;padding:8px 12px;font:inherit;font-size:14px;cursor:pointer}
+  .tiles{grid-template-columns:repeat(2,minmax(150px,1fr))!important;width:100%;max-width:760px}
+  @media (min-width:860px){.tiles{grid-template-columns:repeat(4,1fr)!important}}
+  .tile small{font-weight:400;font-size:13px;opacity:.85;line-height:1.5}
+  .steps3{width:100%;max-width:760px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+  .steps3 div{background:rgba(0,0,0,.14);border-radius:16px;padding:12px;font-size:14px}
+  .steps3 b{display:block;font-size:22px;color:#fbbf24}
+  @media (max-width:520px){.steps3{grid-template-columns:1fr}}
+  /* الشرح التعريفي */
+  .onboard{position:fixed;inset:0;z-index:130;background:rgba(8,16,18,.72);display:flex;align-items:center;justify-content:center;padding:18px}
+  .onboard .ob{background:var(--card);color:var(--ink);border-radius:24px;max-width:440px;width:100%;padding:28px 24px 20px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .onboard .em{font-size:64px;line-height:1.2}
+  .onboard h3{margin:10px 0 6px;font-size:24px}
+  .onboard p{margin:0;color:var(--muted);font-size:16px;min-height:78px}
+  .dots{display:flex;gap:6px;justify-content:center;margin:16px 0}
+  .dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+  .dots i.on{background:var(--brand);width:22px;border-radius:6px}
+  .apphome,.counter{animation:fadein .28s ease-out}
   .hidden{display:none!important}
 </style>
 </head>
@@ -106,27 +202,37 @@
 
 <nav>
   <div class="wrap">
-    <a class="logo" href="#top">تواصل</a>
+    <a class="logo" id="logoHome" href="#top">تواصل</a>
     <a class="l" href="#try">جرّب النموذج</a>
-    <a class="l" href="#glove">محاكاة القفاز</a>
+    <a class="l" href="#how">كيف يشتغل</a>
     <a class="l" href="#videoSec">الفيديو</a>
     <a class="l" href="#results">نتائج الاختبار</a>
     <a class="l" href="#value">القيمة المضافة</a>
     <a class="l" href="#features">ما يميزنا</a>
     <a class="l" href="#cost">الجدوى الاقتصادية</a>
     <a class="l" href="#roadmap">الحالي والمستهدف</a>
+    <button class="iconbtn themeBtn" title="الوضع الليلي" style="flex-shrink:0">🌙</button>
+    <button class="btn ghost" id="counterBtn" style="padding:8px 14px;font-size:15px;flex-shrink:0">🏥 وضع الكاونتر</button>
+    <button class="btn ghost hidden" id="installBtn" style="padding:8px 14px;font-size:15px;flex-shrink:0">📲 ثبّت التطبيق</button>
     <a class="btn primary try-now" href="#try">▶ جرّب الآن</a>
   </div>
 </nav>
 
+<div class="appbar" id="appBar">
+  <button class="iconbtn" id="abHome">🏠 الرئيسية</button>
+  <b>تواصل</b>
+  <button class="iconbtn" id="abHelp" title="شرح الاستخدام">؟ شرح</button>
+  <button class="iconbtn themeBtn" title="الوضع الليلي">🌙</button>
+</div>
+
 <header class="hero" id="top">
   <div class="wrap">
     <span class="tag" id="eventTag">هاكاثون رواد التقنية 2026 · فرع الابتكارات التقنية والذكاء الاصطناعي</span>
-    <h1>تواصل: من الإشارة إلى صوت عربي</h1>
-    <p>قفاز ذكي يترجم لغة الإشارة إلى صوت عربي مسموع، ويحوّل كلام الطرف الآخر إلى نص مكتوب، ليصبح الحوار بين الأصم والسامع متكاملًا. هذه الصفحة تعرض النموذج الأولي بالكاميرا ومحاكاة القفاز.</p>
+    <h1>تواصل: كاونتر يفهم لغة الإشارة</h1>
+    <p>كاونتر ذكي في الجهات الحكومية: الأصم يأشر قدام الشاشة فتتحول إشارته إلى نص وصوت عربي للموظف، والموظف يرد بصوته فيظهر كلامه للأصم نصًا ويؤديه مترجم افتراضي بلغة الإشارة. بدون مترجم، وبدون انتظار.</p>
     <div class="row">
-      <a class="btn light big try-now" href="#try">▶ جرّب النموذج الآن</a>
-      <a class="btn ghost big" style="color:#fff;border-color:rgba(255,255,255,.6)" href="#videoSec">شاهد الفيديو</a>
+      <a class="btn light big try-now" href="#try">▶ جرّب الآن</a>
+      <button class="btn ghost big" id="heroCounter" style="color:#fff;border-color:rgba(255,255,255,.6)">🏥 افتح وضع الكاونتر</button>
     </div>
   </div>
 </header>
@@ -137,12 +243,12 @@
     <div class="card">
       <div class="icon">!</div>
       <h3>المشكلة</h3>
-      <p>يواجه الصم وضعاف السمع صعوبة في التواصل مع من لا يعرف لغة الإشارة، خصوصًا في المستشفيات والدوائر الحكومية ومراكز الخدمة، وهذا يؤدي إلى سوء الفهم وتأخر الخدمة والاعتماد على مترجم في كل موقف.</p>
+      <p>الأصم وضعيف السمع إذا راجع جهة حكومية، غالبًا الموظف ما يعرف لغة الإشارة. فيضطر يكتب على ورقة، أو يجيب أحد من أهله يترجم له، أو ينتظر مترجم. والنتيجة: سوء فهم، وتأخير، واعتماد على غيره في أبسط معاملة.</p>
     </div>
     <div class="card">
       <div class="icon">✓</div>
       <h3>الحل</h3>
-      <p>قفاز منخفض التكلفة فيه حساسات انحناء للأصابع وحساس حركة، يرسل القراءات بالبلوتوث إلى تطبيق جوال يتعرف على الإشارة بالذكاء الاصطناعي وينطقها بالعربي دون إنترنت. نبدأ بنموذج أولي بالكاميرا للتحقق من الفكرة، ثم ننتقل إلى القفاز.</p>
+      <p>كاونتر تواصل: تابلت ثابت عند الاستقبال، شاشته مقسومة نصين. جهة للأصم يأشر فيها قدام الكاميرا، وجهة للموظف يشوف فيها الكلام مكتوب ويسمعه، ويرد بصوته أو بردود جاهزة، وكلامه يوصل للأصم نصًا ومعه مترجم افتراضي يؤدي الإشارة.</p>
     </div>
   </div>
 </section>
@@ -177,6 +283,15 @@
 
         <!-- ترجمة -->
         <div class="pane on" id="pTranslate">
+          <details class="howto" id="howTranslate">
+            <summary>كيف أستخدم الترجمة؟</summary>
+            <ol>
+              <li>اضغط «شغّل الكاميرا» أول مرة، واسمح للمتصفح باستخدامها.</li>
+              <li>اضغط «ابدأ الإشارة»، وبعد العد 3، 2، 1 سوّ الإشارة بيدك قدام الكاميرا.</li>
+              <li>التطبيق يكتب الكلمة وينطقها بصوت عربي. وإذا ما كان متأكد، اختر الكلمة الصحيحة من الخيارات.</li>
+              <li>لما يتكلم الشخص السامع، اضغط «🎤 كلام السامع»: يظهر كلامه نصًا، والمترجم الافتراضي يسوي الإشارة.</li>
+            </ol>
+          </details>
           <div class="result" id="result">—</div>
           <div class="conf" id="conf">اضغط «ابدأ الإشارة» (أو زر المسافة)</div>
           <div class="chips" id="choices"></div>
@@ -184,6 +299,7 @@
             <button class="btn primary big" id="signBtn" disabled>ابدأ الإشارة</button>
             <button class="btn ghost" id="micBtn" title="يحوّل كلام الشخص السامع إلى نص">🎤 كلام السامع</button>
           </div>
+          <div style="text-align:center;margin-top:8px"><button class="btn ghost" id="counterBtn2" style="font-size:14px;padding:7px 14px">🏥 افتح وضع الكاونتر (تابلت الاستقبال)</button></div>
           <div id="liveBox" class="hidden" style="margin-top:10px;text-align:center">
             <div class="small">أستمع الآن… تكلّم بوضوح، واضغط الزر مرة ثانية للإيقاف</div>
             <div id="liveText" style="font-size:20px;min-height:34px;color:var(--ink)"></div>
@@ -257,28 +373,18 @@
   </div>
 </section>
 
-<!-- ============ محاكاة القفاز ============ -->
-<section id="glove">
+<!-- ============ كيف يشتغل الكاونتر ============ -->
+<section id="how">
   <div class="wrap">
-    <h2>محاكاة القفاز</h2>
-    <p class="lead">تمثّل الأشرطة الخمسة قراءات حساسات الانحناء في القفاز (0 = الإصبع مفرود، 100 = مثني بالكامل). حرّكها لترى كيف يطابق النظام القراءات مع أقرب إشارة مخزنة.</p>
-    <div class="sim">
-      <div class="card">
-        <div id="sliders"></div>
-        <div class="row" style="margin-top:10px">
-          <span class="small">أمثلة جاهزة:</span>
-          <span id="presets" class="row"></span>
-        </div>
-      </div>
-      <div class="card" style="text-align:center">
-        <svg id="handSvg" viewBox="0 0 220 230" width="200" style="max-width:100%"></svg>
-        <div class="small">أقرب إشارة:</div>
-        <div class="result" id="simWord">—</div>
-        <div class="conf" id="simConf"></div>
-        <button class="btn primary" id="simSpeak">انطق</button>
-      </div>
+    <h2>كيف يشتغل الكاونتر؟</h2>
+    <p class="lead">أربع خطوات، والمعاملة تخلص بدون مترجم.</p>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
+      <div class="card"><div class="icon">1</div><h3>الأصم يأشر</h3><p>يوقف قدام التابلت ويضغط «ابدأ الإشارة»، ويسوي الإشارة قدام الكاميرا.</p></div>
+      <div class="card"><div class="icon">2</div><h3>الموظف يفهم</h3><p>الإشارة تطلع في جهة الموظف مكتوبة بخط كبير، وتُنطق بصوت عربي.</p></div>
+      <div class="card"><div class="icon">3</div><h3>الموظف يرد</h3><p>يتكلم بصوته، أو يضغط ردًا جاهزًا مثل «لحظة من فضلك» أو «تفضّل استريح».</p></div>
+      <div class="card"><div class="icon">4</div><h3>الأصم يشوف الرد</h3><p>كلام الموظف يظهر له نصًا، ومعه مترجم افتراضي يؤدي الإشارة.</p></div>
     </div>
-    <p class="note" style="margin-top:16px">محاكاة توضيحية: القيم المخزنة للكلمات تقديرية، وستُستبدل بقراءات حقيقية تُسجَّل من القفاز وتُراجع مع مترجم لغة إشارة سعودي.</p>
+    <div class="note" style="margin-top:16px">📍 <b>وين يتركّب؟</b> الأحوال المدنية، والجوازات، والمستشفيات والمراكز الصحية، والبلديات، ومراكز الخدمة، والبنوك. أي مكان فيه استقبال ومراجعين.</div>
   </div>
 </section>
 
@@ -286,7 +392,7 @@
 <section id="videoSec" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <h2>الفيديو التوضيحي</h2>
-    <p class="lead">عرض قصير لفكرة المشروع والنموذج الأولي أثناء العمل.</p>
+    <p class="lead">دقيقة ونص: المشكلة، وكيف يشتغل الكاونتر، ووين يتركّب، والتكلفة.</p>
     <div class="video-box" id="videoBox">سيُضاف الفيديو التوضيحي هنا</div>
   </div>
 </section>
@@ -304,47 +410,47 @@
 <section id="value" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <h2>القيمة المضافة</h2>
-    <p class="lead">لماذا قفاز، وليس تطبيق كاميرا فقط؟ النموذج الأولي يستخدم الكاميرا للتحقق من الفكرة بسرعة، والقفاز يضيف ما لا تقدمه الكاميرا.</p>
+    <p class="lead">الكاونتر يخدم الطرفين: الأصم يخلص معاملته بنفسه، والجهة تخدمه بدون ما تحتاج مترجم في كل فرع.</p>
     <div class="grid g3">
-      <div class="card"><div class="icon">🔒</div><h3>الخصوصية</h3><p>القفاز لا يصوّر المستخدم ولا المكان، وهذا مهم في المستشفيات والجهات الحكومية.</p></div>
-      <div class="card"><div class="icon">📱</div><h3>الجوال في الجيب</h3><p>لا حاجة لأن يمسك أحد الجوال ويوجّه الكاميرا أثناء الحديث.</p></div>
-      <div class="card"><div class="icon">💡</div><h3>أي إضاءة وأي زاوية</h3><p>الحساسات لا تتأثر بالإضاءة أو الخلفية، وتقيس انحناء الأصابع حتى لو كانت مخفية عن الكاميرا.</p></div>
-      <div class="card"><div class="icon">📶</div><h3>دون إنترنت</h3><p>نموذج التعرف (TensorFlow Lite) والنطق يعملان داخل الجوال.</p></div>
-      <div class="card"><div class="icon">🇸🇦</div><h3>لغة الإشارة السعودية</h3><p>الإشارات تُراجع مع مترجم سعودي، ويستطيع المستخدم تعليم النظام إشاراته الخاصة.</p></div>
-      <div class="card"><div class="icon">💬</div><h3>حوار باتجاهين</h3><p>الإشارة تتحول إلى صوت، وكلام الطرف الآخر يظهر نصًا على الشاشة.</p></div>
+      <div class="card"><div class="icon">🙋</div><h3>استقلالية للأصم</h3><p>يخلص معاملته بنفسه، بدون ما يجيب أحد من أهله يترجم له.</p></div>
+      <div class="card"><div class="icon">🧑‍💼</div><h3>الموظف ما يحتاج يتعلم</h3><p>يتكلم عادي ويسمع الرد، وفيه ردود جاهزة بضغطة.</p></div>
+      <div class="card"><div class="icon">🕐</div><h3>متاح طول الدوام</h3><p>ما فيه انتظار مترجم، ولا مواعيد، ولا تكلفة لكل زيارة.</p></div>
+      <div class="card"><div class="icon">🔒</div><h3>الخصوصية</h3><p>التعرف على الإشارة يصير داخل الجهاز نفسه، ولا تُرفع أي صورة لأي خادم.</p></div>
+      <div class="card"><div class="icon">🇸🇦</div><h3>لغة الإشارة السعودية</h3><p>الإشارات تُراجع مع مترجم سعودي، والجهة تقدر تضيف كلمات خاصة بخدماتها.</p></div>
+      <div class="card"><div class="icon">💬</div><h3>حوار باتجاهين</h3><p>الإشارة تصير صوت ونص، والكلام يصير نص وإشارة.</p></div>
     </div>
   </div>
 </section>
 
-<!-- ============ ما يميز القفاز ============ -->
+<!-- ============ ما يميز تواصل ============ -->
 <section id="features">
   <div class="wrap">
-    <h2>ما يميز قفاز تواصل</h2>
-    <p class="lead">إضافات منخفضة التكلفة تجعل تواصل مختلفًا عن الحلول المشابهة.</p>
+    <h2>ما يميز كاونتر تواصل</h2>
+    <p class="lead">مصمم لبيئة الاستقبال في الجهات: سريع، وواضح، وما يحتاج تدريب طويل.</p>
     <div class="grid g3">
-      <div class="card"><div class="icon">🔊</div><h3>ينطق بدون جوال</h3><p>يشغّل الـ ESP32 نموذج التعرف بنفسه (TensorFlow Lite Micro)، وينطق الكلمة من سماعة صغيرة في القفاز عبر وحدة DFPlayer Mini. يعمل حتى لو كان الجوال مطفأ، ويمكن تسجيل الكلمات بصوت حقيقي يختاره المستخدم بدل الصوت الآلي.</p></div>
-      <div class="card"><div class="icon">✋</div><h3>حساسات لمس على أطراف الأصابع</h3><p>شريط نحاس موصل على أطراف الأصابع يتصل بأرجل اللمس في الـ ESP32، فيعرف القفاز أي إصبع يلمس الآخر. هذا يميّز بين إشارات متشابهة في انحناء الأصابع ومختلفة في نقطة التلامس.</p></div>
-      <div class="card"><div class="icon">🧑</div><h3>مترجم افتراضي للأصم</h3><p>لما يتكلم الموظف، يظهر كلامه نصًا، وشخصية افتراضية تؤدي الإشارة أمام الأصم من العينات المسجلة.</p></div>
-      <div class="card"><div class="icon">🔤</div><h3>التهجئة بالأصابع</h3><p>يتعرف القفاز على حروف الأبجدية العربية بالأصابع حرفًا حرفًا، ثم يجمعها في كلمة وينطقها. بهذا يستطيع المستخدم قول أي اسم أو كلمة غير موجودة في القاموس، مثل اسمه أو اسم دواء.</p></div>
+      <div class="card"><div class="icon">🧑</div><h3>مترجم افتراضي</h3><p>شخصية افتراضية تؤدي الإشارة للأصم، بدل ما يشوف نص فقط.</p></div>
+      <div class="card"><div class="icon">⚡</div><h3>ردود جاهزة حسب الجهة</h3><p>الموظف يرد بضغطة: «لحظة من فضلك»، «تفضّل استريح»، «وش تحتاج؟»، وتتغير حسب طبيعة الجهة.</p></div>
+      <div class="card"><div class="icon">↕️</div><h3>شاشة لطرفين</h3><p>شاشة مقسومة نصين، وتنقلب جهة الموظف لو كان التابلت مسطّح بين الشخصين.</p></div>
+      <div class="card"><div class="icon">📘</div><h3>يتعلم إشارات جديدة</h3><p>تقدر الجهة أو المستخدم يسجّل إشارات جديدة خلال دقائق.</p></div>
     </div>
     <h3 style="margin:26px 0 10px">مقارنة مع الحلول الموجودة</h3>
     <table>
-      <thead><tr><th>الحل</th><th>اللغة</th><th>الاتجاه</th><th>كيف يرى الأصم الرد</th><th>الخصوصية</th></tr></thead>
+      <thead><tr><th>الحل</th><th>اللغة</th><th>الاتجاه</th><th>كيف يرى الأصم الرد</th><th>مكان الاستخدام</th></tr></thead>
       <tbody>
-        <tr><td><b>SignAloud</b> (قفاز، جامعة واشنطن 2016)</td><td>الإشارة الأمريكية ← الإنجليزي</td><td class="no">اتجاه واحد</td><td class="no">لا يوجد</td><td class="yes">لا يصوّر</td></tr>
-        <tr><td><b>Hand Talk</b> (تطبيق، البرازيل)</td><td>البرتغالي والإنجليزي</td><td class="mid">كلام ← إشارة</td><td class="yes">شخصية افتراضية</td><td class="yes">—</td></tr>
-        <tr><td><b>تطبيقات الكاميرا</b></td><td>تختلف</td><td class="mid">إشارة ← نص</td><td class="no">نص فقط</td><td class="no">تصوّر المستخدم</td></tr>
-        <tr style="background:var(--brand-soft)"><td><b>تواصل</b></td><td><b>العربي ولغة الإشارة السعودية</b></td><td class="yes">الاتجاهين</td><td class="yes">نص + مترجم افتراضي</td><td class="yes">القفاز لا يصوّر</td></tr>
+        <tr><td><b>SignAloud</b> (قفاز، جامعة واشنطن 2016)</td><td>الإشارة الأمريكية ← الإنجليزي</td><td class="no">اتجاه واحد</td><td class="no">لا يوجد</td><td>يلبسه المستخدم</td></tr>
+        <tr><td><b>Hand Talk</b> (تطبيق، البرازيل)</td><td>البرتغالي والإنجليزي</td><td class="mid">كلام ← إشارة</td><td class="yes">شخصية افتراضية</td><td>جوال المستخدم</td></tr>
+        <tr><td><b>مترجم بشري</b></td><td>حسب المترجم</td><td class="yes">الاتجاهين</td><td class="yes">إشارة مباشرة</td><td class="no">غير متوفر في كل فرع ووقت</td></tr>
+        <tr style="background:var(--brand-soft)"><td><b>كاونتر تواصل</b></td><td><b>العربي ولغة الإشارة السعودية</b></td><td class="yes">الاتجاهين</td><td class="yes">نص + مترجم افتراضي</td><td class="yes">ثابت في الجهة، متاح طول الدوام</td></tr>
       </tbody>
     </table>
-    <p class="small">تعلّمنا من الحلول السابقة: انتقد مجتمع الصم القفازات القديمة لأنها لا تلتقط تفاصيل لغة الإشارة، ولهذا نشرك مستخدمين صم ومترجمًا سعوديًا من البداية، ونخلي المستخدم يعلّم القفاز إشاراته.</p>
+    <p class="small">ليش كاونتر بالكاميرا وليس قفاز؟ لغة الإشارة فيها حركة اليدين ومكانها وتعابير الوجه، والكاميرا تقدر تشوفها كلها. وانتقد مجتمع الصم القفازات السابقة لأنها ما تلتقط تفاصيل اللغة، ولأن لبسها متعب. ولهذا نشرك مستخدمين صم ومترجمًا سعوديًا من البداية.</p>
 
     <h3 style="margin:26px 0 10px">تطوير مستقبلي</h3>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))">
-      <div class="card"><h3>📳 اهتزاز يرد على المستخدم</h3><p>اهتزاز قصير عند التعرف على الإشارة، واهتزازان عند عدم فهمها، واهتزاز طويل عندما يتحدث إليه أحد.</p></div>
-      <div class="card"><h3>🏥 أوضاع حسب المكان</h3><p>قوائم كلمات للمستشفى والجهات الحكومية والبنك. كل قائمة أصغر، فترتفع دقة التعرف.</p></div>
-      <div class="card"><h3>⚡ إشارة واحدة لجملة كاملة</h3><p>مثل: «أنا أصم، أرجو التحدث ببطء والنظر إلى الشاشة»، لتسريع بداية التواصل.</p></div>
-      <div class="card"><h3>🧼 قفاز قابل للغسيل</h3><p>الإلكترونيات في علبة صغيرة تُفك بكبسات، ويُغسل القفاز، وهذا مهم للنظافة في المستشفيات.</p></div>
+      <div class="card"><h3>🏛️ حزم كلمات لكل جهة</h3><p>كلمات الأحوال المدنية، والجوازات، والمستشفى، والبلدية. كل حزمة أصغر، فترتفع دقة التعرف.</p></div>
+      <div class="card"><h3>🎫 ربط مع نظام الأرقام</h3><p>الأصم يسحب رقمه من الكاونتر، ويوصله تنبيه مرئي لما يجي دوره.</p></div>
+      <div class="card"><h3>🙂 تعابير الوجه والجمل</h3><p>قراءة تعابير الوجه، والانتقال من كلمات منفردة إلى جمل كاملة.</p></div>
+      <div class="card"><h3>📊 تقارير للجهة</h3><p>عدد المراجعين اللي خدمهم الكاونتر وأكثر الكلمات استخدامًا، بدون أي بيانات شخصية.</p></div>
     </div>
   </div>
 </section>
@@ -353,53 +459,52 @@
 <section id="cost">
   <div class="wrap">
     <h2>الجدوى الاقتصادية وقابلية التطبيق</h2>
-    <p class="lead">هدفنا إنساني: سعر رمزي قريب من التكلفة، ومجاني للمستفيدين عن طريق الجمعيات والجهات الداعمة.</p>
-
+    <p class="lead">الجهة تدفع مرة وحدة عن الكاونتر، والأصم ما يدفع شي. وهدفنا إنساني قبل كل شي.</p>
     <div class="kpi">
       <div><b>1.8%</b>من سكان المملكة لديهم إعاقة (تعداد 2022)</div>
       <div><b>7%</b>من ذوي الإعاقة الواحدة إعاقتهم سمعية (مسح 2023)</div>
-      <div><b id="kpiCost">≈ 385</b>ريال تكلفة القطع للقفاز</div>
-      <div><b>≈ 400</b>ريال سعر رمزي قريب من التكلفة</div>
+      <div><b id="kpiCost">≈ 1500</b>ريال تكلفة الكاونتر الواحد</div>
+      <div><b>مجاني</b>للصم وضعاف السمع</div>
     </div>
-    <p class="small" style="margin-top:-6px">المصدر: <a href="https://www.stats.gov.sa/sites/default/files/Disability%20Statistics%20Publication%202023%20AR.pdf" target="_blank" rel="noopener">نشرة إحصاءات الإعاقة 2023، الهيئة العامة للإحصاء</a>. التكلفة والسعر تقديريان.</p>
-    <p class="note" style="font-size:16px;text-align:center"><b>هدفنا إن كل أصم يقدر يتواصل، مو إننا نربح.</b></p>
+    <p class="small" style="margin-top:-6px">المصدر: <a href="https://www.stats.gov.sa/sites/default/files/Disability%20Statistics%20Publication%202023%20AR.pdf" target="_blank" rel="noopener">نشرة إحصاءات الإعاقة 2023، الهيئة العامة للإحصاء</a>. التكاليف تقديرية.</p>
+    <p class="note" style="font-size:16px;text-align:center"><b>هدفنا إن كل أصم يقدر يخلص معاملته بنفسه، مو إننا نربح.</b></p>
 
-    <h3 style="margin:26px 0 10px">نموذج العمل: مين يشتري ووش يدفع</h3>
+    <h3 style="margin:26px 0 10px">نموذج العمل</h3>
     <table>
-      <thead><tr><th>الشريحة</th><th>وش نقدم لها</th><th>مصدر الدخل</th></tr></thead>
+      <thead><tr><th>الطرف</th><th>وش ياخذ</th><th>وش يدفع</th></tr></thead>
       <tbody>
-        <tr><td><b>الأفراد الصم وضعاف السمع</b></td><td>القفاز + التطبيق + تعليم الإشارات الخاصة</td><td>بسعر رمزي قريب من التكلفة (تقريبًا 400 ريال)، لأن هدفنا إنساني مو ربحي</td></tr>
-        <tr><td><b>المستشفيات والجهات الخدمية</b></td><td>جهاز عند الاستقبال + حزم كلمات خاصة (مستشفى، بنك، أحوال) + تدريب الموظفين</td><td>اشتراك سنوي يشمل التحديثات والدعم</td></tr>
-        <tr><td><b>الجمعيات وبرامج الدعم</b></td><td>قفازات للمستفيدين بسعر الكميات</td><td>تشتريه بالجملة وتوزعه <b>مجانًا</b> على الصم وضعاف السمع</td></tr>
+        <tr><td><b>الجهة الحكومية</b></td><td>كاونتر جاهز (تابلت + حامل + التطبيق) + تدريب الموظفين + حزمة كلمات خاصة بخدماتها</td><td>تكلفة الكاونتر مرة وحدة، واشتراك سنوي رمزي للتحديثات والدعم</td></tr>
+        <tr><td><b>الصم وضعاف السمع</b></td><td>خدمة مباشرة في أي جهة فيها كاونتر، والتطبيق على جوالهم</td><td class="yes"><b>مجاني</b></td></tr>
+        <tr><td><b>الجمعيات وبرامج الدعم</b></td><td>شريك في تدريب النظام ومراجعة الإشارات</td><td>تقدر تموّل كاونترات لجهات أكثر</td></tr>
       </tbody>
     </table>
 
     <div class="grid g2" style="margin-top:22px">
       <div>
-        <h3 style="margin:0 0 10px">تكلفة القطع</h3>
+        <h3 style="margin:0 0 10px">تكلفة الكاونتر الواحد</h3>
         <table id="costTable"></table>
-        <p class="small">تنخفض التكلفة عند الشراء بالكميات وتصميم لوحة إلكترونية مخصصة بدل القطع المنفصلة.</p>
+        <p class="small">ما يحتاج أجهزة خاصة: أي تابلت حديث فيه كاميرا يكفي.</p>
       </div>
       <div>
         <h3 style="margin:0 0 10px">مقارنة بالبدائل</h3>
         <table>
-          <thead><tr><th>المعيار</th><th>مترجم بشري</th><th>تطبيق كاميرا</th><th>قفاز تواصل</th></tr></thead>
+          <thead><tr><th>المعيار</th><th>مترجم في كل فرع</th><th>كاونتر تواصل</th></tr></thead>
           <tbody>
-            <tr><td>التكلفة</td><td class="no">متكررة لكل موقف</td><td class="yes">منخفضة</td><td class="yes">مرة واحدة</td></tr>
-            <tr><td>متوفر في أي وقت</td><td class="no">لا</td><td class="yes">نعم</td><td class="yes">نعم</td></tr>
-            <tr><td>يحافظ على الخصوصية</td><td class="mid">جزئيًا</td><td class="no">يصوّر المستخدم</td><td class="yes">لا يصوّر</td></tr>
-            <tr><td>يعمل والجوال في الجيب</td><td>—</td><td class="no">لا</td><td class="yes">نعم</td></tr>
-            <tr><td>الدقة</td><td class="yes">عالية جدًا</td><td class="mid">تتأثر بالإضاءة</td><td class="mid">قيد التطوير</td></tr>
+            <tr><td>التكلفة</td><td class="no">راتب شهري لكل فرع</td><td class="yes">مرة وحدة + اشتراك رمزي</td></tr>
+            <tr><td>التوفر</td><td class="mid">حسب وقت المترجم</td><td class="yes">طول الدوام</td></tr>
+            <tr><td>الانتشار</td><td class="no">صعب في كل الفروع</td><td class="yes">سهل: تابلت وحامل</td></tr>
+            <tr><td>الدقة</td><td class="yes">عالية جدًا</td><td class="mid">قيد التطوير</td></tr>
           </tbody>
         </table>
+        <p class="small">الكاونتر ما يلغي المترجم، يغطي المعاملات اليومية البسيطة، والمترجم يبقى للحالات المعقدة.</p>
       </div>
     </div>
 
     <h3 style="margin:26px 0 10px">خطة التطبيق</h3>
     <div class="grid g3">
-      <div class="card"><h3>1. تجربة مصغّرة</h3><p>10 قفازات مع جمعية للصم ومستشفى واحد، لقياس الدقة ورضا المستخدمين.</p></div>
-      <div class="card"><h3>2. تحسين وتسعير</h3><p>تعديل التصميم حسب الملاحظات، وتثبيت السعر بعد معرفة تكلفة الإنتاج بالكميات.</p></div>
-      <div class="card"><h3>3. التوسع</h3><p>بيع الاشتراك للجهات الخدمية، وشراكات مع برامج دعم ذوي الإعاقة لتوزيع القفاز.</p></div>
+      <div class="card"><h3>1. تجربة مع الصم</h3><p>جلسات مع جمعية للصم ومترجم سعودي لتسجيل الإشارات واختبار الدقة.</p></div>
+      <div class="card"><h3>2. تجربة ميدانية</h3><p>كاونتر واحد في جهة حكومية لمدة شهر، وقياس عدد المراجعين ورضاهم.</p></div>
+      <div class="card"><h3>3. التوسع</h3><p>حزم كلمات لكل نوع جهة، والتركيب في فروع أكثر بالشراكة مع الجهات والجمعيات.</p></div>
     </div>
   </div>
 </section>
@@ -407,24 +512,23 @@
 <!-- ============ الحالي والمستهدف ============ -->
 <section id="roadmap" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
-    <h2>النموذج الحالي والمنتج المستهدف</h2>
-    <p class="lead">ما أنجزناه في الهاكاثون، وما سيصبح عليه المنتج النهائي.</p>
+    <h2>الحالي والمستهدف</h2>
+    <p class="lead">وين وصلنا، ووين رايحين.</p>
     <table>
-      <thead><tr><th>الجانب</th><th>النموذج الحالي (الهاكاثون)</th><th>المنتج المستهدف</th></tr></thead>
+      <thead><tr><th>الجانب</th><th>الحالي</th><th>المستهدف</th></tr></thead>
       <tbody>
-        <tr><td>طريقة القراءة</td><td>كاميرا الكمبيوتر</td><td>قفاز بحساسات انحناء وحساس حركة</td></tr>
-        <tr><td>الجهاز</td><td>متصفح على الكمبيوتر</td><td>قفاز ينطق بنفسه، مع تطبيق جوال بالبلوتوث لعرض النص والمحادثة</td></tr>
-        <tr><td>المدخلات</td><td>صورة اليد من الكاميرا</td><td>انحناء الأصابع + حركة الكف + لمس أطراف الأصابع</td></tr>
-        <tr><td>عدد الكلمات</td><td id="vocabCount">10 كلمات</td><td>100 كلمة ثم جمل كاملة</td></tr>
-        <tr><td>نموذج التعرف</td><td>مقارنة بأقرب العينات (k-NN)</td><td>شبكة عصبية بـ TensorFlow Lite</td></tr>
-        <tr><td>الإنترنت</td><td>لتحميل الصفحة أول مرة فقط</td><td>يعمل بالكامل دون إنترنت</td></tr>
-        <tr><td>المستخدمون</td><td>أعضاء الفريق</td><td>مستخدمون صم بالتعاون مع الجهات المختصة</td></tr>
+        <tr><td>الشكل</td><td>تطبيق يتثبت على الجوال والتابلت، وفيه وضع الكاونتر</td><td>كاونترات ثابتة في الجهات الحكومية</td></tr>
+        <tr><td>عدد الكلمات</td><td id="vocabCount">10 كلمات</td><td>100 كلمة وحزم خاصة لكل جهة، ثم جمل كاملة</td></tr>
+        <tr><td>نموذج التعرف</td><td>مقارنة بأقرب العينات (k-NN)</td><td>نموذج أدق مدرّب على إشارات صم ومترجم سعودي</td></tr>
+        <tr><td>كلام الموظف إلى نص</td><td>يحتاج إنترنت</td><td>يشتغل داخل الجهاز</td></tr>
+        <tr><td>المستخدمون</td><td>أعضاء الفريق</td><td>مراجعون صم في جهة حكومية حقيقية</td></tr>
       </tbody>
     </table>
-    <div class="grid g3" style="margin-top:20px">
-      <div class="phase now"><h3 style="margin:0">المرحلة 1 · الآن</h3><p class="small">نموذج أولي بالكاميرا لكلمات شائعة، واختبار الدقة.</p></div>
-      <div class="phase"><h3 style="margin:0">المرحلة 2</h3><p class="small">القفاز و20 كلمة بلغة الإشارة السعودية، وتجربة أولية مع مستخدمين صم.</p></div>
-      <div class="phase"><h3 style="margin:0">المرحلة 3</h3><p class="small">100 كلمة مع معايرة لكل مستخدم، ثم جمل كاملة وتعابير الوجه.</p></div>
+    <div class="grid" style="margin-top:20px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+      <div class="phase now"><h3 style="margin:0">المرحلة 1 · الآن</h3><p class="small">التطبيق ووضع الكاونتر جاهزين، و10 كلمات بدقة 96% في اختبار الفريق.</p></div>
+      <div class="phase"><h3 style="margin:0">المرحلة 2</h3><p class="small">تجربة مع جمعية للصم، والوصول إلى 50 كلمة بلغة الإشارة السعودية.</p></div>
+      <div class="phase"><h3 style="margin:0">المرحلة 3</h3><p class="small">تجربة ميدانية بكاونتر واحد في جهة حكومية.</p></div>
+      <div class="phase"><h3 style="margin:0">المرحلة 4</h3><p class="small">التوسع لفروع وجهات أكثر، وحزم كلمات لكل جهة.</p></div>
     </div>
   </div>
 </section>
@@ -437,6 +541,77 @@
   </div>
 </footer>
 
+<!-- ============ وضع الكاونتر ============ -->
+<div id="counter" class="counter hidden">
+  <div class="cbar">
+    <b>تواصل · وضع الكاونتر</b>
+    <span class="sp" id="cStatus">ضع التابلت على الكاونتر: جهة للأصم وجهة للموظف.</span>
+    <button class="btn ghost" id="cHelp">؟ شرح</button>
+    <button class="btn ghost" id="cFlip" title="لما يكون التابلت مسطّح بين الشخصين">↕ اقلب جهة الموظف</button>
+    <button class="btn ghost" id="cExit">✕ خروج</button>
+  </div>
+  <div class="csplit">
+    <section class="cside deaf" id="cDeaf">
+      <div class="chead"><span>🧏 جهة الأصم</span><span id="cCamHint" class="small"></span></div>
+      <div class="cbig" id="cToDeaf">كلام الموظف يظهر هنا</div>
+      <div class="cdeafgrid">
+        <div id="cStageSlot"></div>
+        <div id="cSignSlot"></div>
+      </div>
+      <div id="cChoicesSlot"></div>
+      <button class="btn primary big cbtn" id="cSign">✋ ابدأ الإشارة</button>
+    </section>
+    <section class="cside staff" id="cStaff">
+      <div class="chead"><span>🧑‍💼 جهة الموظف</span></div>
+      <div class="cbig dark" id="cToStaff">إشارة الأصم تظهر هنا مكتوبة وتُنطق</div>
+      <div id="cLiveSlot"></div>
+      <button class="btn primary big cbtn" id="cMic">🎤 تكلّم</button>
+      <div class="small">ردود سريعة (تظهر للأصم مع الإشارة إذا كانت مسجلة):</div>
+      <div class="cquick" id="cQuick"></div>
+      <div class="small">المحادثة:</div>
+      <div class="clog" id="cLog"></div>
+    </section>
+  </div>
+</div>
+
+<!-- ============ شاشة التطبيق الرئيسية ============ -->
+<div id="appHome" class="apphome hidden">
+  <div class="top">
+    <button id="hHelp">؟ كيف يشتغل</button>
+    <button class="themeBtn">🌙</button>
+  </div>
+  <img src="icon-192.png" alt="">
+  <h1>تواصل</h1>
+  <p>كاونتر ذكي للجهات الحكومية: يترجم إشارة الأصم إلى صوت ونص، وكلام الموظف إلى نص وإشارة.</p>
+  <div class="tiles">
+    <button class="tile" id="hTranslate"><span>✋</span>ترجمة الإشارة<small>أشّر قدام الكاميرا ويطلع الكلام بصوت</small></button>
+    <button class="tile" id="hCounter"><span>🏥</span>وضع الكاونتر<small>تابلت الاستقبال: جهة للأصم وجهة للموظف</small></button>
+    <button class="tile" id="hTeach"><span>📘</span>تعليم الإشارات<small>علّم التطبيق إشاراتك بنفسك</small></button>
+    <button class="tile" id="hAsk"><span>💬</span>اسأل المساعد<small>أي سؤال عن التطبيق أو المشروع</small></button>
+  </div>
+  <div class="steps3">
+    <div><b>1</b>شغّل الكاميرا واسمح لها</div>
+    <div><b>2</b>سوّ الإشارة بعد العد التنازلي</div>
+    <div><b>3</b>اسمع الكلمة بصوت عربي</div>
+  </div>
+  <button class="tile" id="hAbout" style="max-width:760px;width:100%;flex-direction:row;justify-content:center;padding:12px">ℹ️ عن المشروع</button>
+</div>
+
+<!-- ============ الشرح التعريفي ============ -->
+<div id="onboard" class="onboard hidden">
+  <div class="ob">
+    <div class="em" id="obEm"></div>
+    <h3 id="obTitle"></h3>
+    <p id="obText"></p>
+    <div class="dots" id="obDots"></div>
+    <div class="row" style="justify-content:space-between">
+      <button class="btn ghost" id="obSkip">تخطّي</button>
+      <button class="btn primary" id="obNext">التالي</button>
+    </div>
+  </div>
+</div>
+<div id="toast" class="toast hidden"></div>
+
 <script>
 /* =========================================================
    الإعدادات: عدّل هذه القيم فقط
@@ -445,14 +620,10 @@ const CONFIG = {
   team: "عبدالعزيز مفرح محمد عسيري",                 // أسماء الفريق، مثال: "فلان · فلان · فلان"
   videoUrl: "tawasul_video.mp4", // اسم ملف الفيديو في المستودع، أو رابط يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
   words: ["السلام عليكم","شكرًا","نعم","لا","أحتاج مساعدة","مستشفى","طبيب","دواء","ألم","ماء"],
-  costs: [                  // [القطعة, العدد, سعر الوحدة بالريال]
-    ["ESP32 DevKit", 1, 35],
-    ["حساس انحناء Flex Sensor", 5, 45],
-    ["حساس حركة MPU6050", 1, 20],
-    ["بطارية ليثيوم + شاحن TP4056 + رافع جهد", 1, 40],
-    ["قفاز قماش + أسلاك + مقاومات", 1, 30],
-    ["DFPlayer Mini + سماعة صغيرة (النطق بدون جوال)", 1, 25],
-    ["شريط نحاس موصل (حساسات اللمس)", 1, 10]
+  costs: [                  // [البند, العدد, سعر الوحدة بالريال] — تقديرية
+    ["تابلت 10 إنش فيه كاميرا", 1, 1100],
+    ["حامل كاونتر بقفل", 1, 250],
+    ["التركيب والإعداد وتدريب الموظفين", 1, 150]
   ],
   // محاكاة القفاز: انحناء [إبهام, سبابة, وسطى, بنصر, خنصر] — قيم توضيحية
   gloveSigns: {
@@ -685,6 +856,7 @@ function addBubble(kind, text) {
   b.className = "bub " + kind;
   b.innerHTML = `${text}<small>${kind === "sign" ? "من الإشارة (صوت)" : "كلام السامع (نص)"}</small>`;
   $("chat").appendChild(b); $("chat").scrollTop = 1e9;
+  counterOnBubble(kind, text);
 }
 function showChoices(list) {
   $("choices").innerHTML = "";
@@ -756,7 +928,7 @@ $("micBtn").onclick = () => {
 };
 
 /* مطابقة الكلام مع الكلمات المدرّبة */
-const norm = (s) => s.replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^؀-ۿ\s]/g, " ").replace(/\s+/g, " ").trim();
+const norm = (s) => s.replace(/[؟،؛«»]/g, " ").replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/[^؀-ۿ\s]/g, " ").replace(/\s+/g, " ").trim();
 function findWords(text) {
   const t = norm(text), toks = t.split(" ");
   const trained = [...new Set(samples.map(s => s.w))];
@@ -1025,13 +1197,13 @@ function drawHand() {
   s += `<rect x="95" y="160" width="40" height="22" rx="4" fill="#0f766e"/><text x="115" y="175" font-size="9" fill="#fff" text-anchor="middle" font-family="sans-serif">ESP32</text>`;
   $("handSvg").innerHTML = s;
 }
-$("simSpeak").onclick = () => { const w = $("simWord").textContent; if (w && w !== "—") speak(w); };
+if ($("simSpeak")) $("simSpeak").onclick = () => { const w = $("simWord").textContent; if (w && w !== "—") speak(w); };
 
 /* ====================== الجدوى: جدول التكلفة ====================== */
 function buildCost() {
   let total = 0;
   const rows = CONFIG.costs.map(([n, q, p]) => { total += q * p; return `<tr><td>${n}</td><td>${q}</td><td>${q * p}</td></tr>`; }).join("");
-  $("costTable").innerHTML = `<thead><tr><th>القطعة</th><th>العدد</th><th>التكلفة (ريال)</th></tr></thead><tbody>${rows}<tr><td><b>الإجمالي التقريبي</b></td><td></td><td><b>${total}</b></td></tr></tbody>`;
+  $("costTable").innerHTML = `<thead><tr><th>البند</th><th>العدد</th><th>التكلفة (ريال)</th></tr></thead><tbody>${rows}<tr><td><b>الإجمالي التقريبي</b></td><td></td><td><b>${total}</b></td></tr></tbody>`;
   if ($("kpiCost")) $("kpiCost").textContent = "≈ " + total;
 }
 
@@ -1050,7 +1222,131 @@ document.querySelectorAll(".try-now").forEach(a => a.addEventListener("click", (
   if (!running && !$("overlay").classList.contains("hidden") && $("startCam")) setTimeout(() => $("startCam")?.click(), 450);
 }));
 
-buildSim(); buildCost(); buildVideo(); loadDefaults();
+/* ====================== وضع الكاونتر ====================== */
+const COUNTER_PHRASES = ["أهلًا، كيف أقدر أساعدك؟", "أحجز لك عند طبيب؟", "لحظة من فضلك", "تفضّل استريح", "وش تحتاج؟", "عندك ألم؟", "هذا الدواء حقك", "شكرًا لك"];
+let moved = [], wakeLock = null, counterFromHome = false;
+function moveInto(node, slot) { const ph = document.createComment("slot"); node.parentNode.insertBefore(ph, node); slot.appendChild(node); moved.push([node, ph]); }
+function restoreMoved() { for (const [n, ph] of moved.reverse()) { ph.parentNode.insertBefore(n, ph); ph.remove(); } moved = []; }
+function flash(el, text) { el.textContent = text; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
+function counterOnBubble(kind, text) {
+  const log = $("cLog"); if (!log) return;
+  const d = document.createElement("div"); d.className = kind === "sign" ? "s" : "";
+  d.textContent = (kind === "sign" ? "🧏 " : "🧑‍💼 ") + text; log.prepend(d);
+  if (kind === "sign") flash($("cToStaff"), text); else flash($("cToDeaf"), text);
+}
+async function enterCounter() {
+  if (!$("counter").classList.contains("hidden")) return;
+  counterFromHome = !$("appHome").classList.contains("hidden");
+  $("appHome").classList.add("hidden");
+  $("pTranslate").classList.contains("on") || document.querySelector('.tabs button[data-pane="pTranslate"]').click();
+  moveInto($("stage"), $("cStageSlot")); moveInto($("signShow"), $("cSignSlot"));
+  moveInto($("choices"), $("cChoicesSlot")); moveInto($("liveBox"), $("cLiveSlot"));
+  $("counter").classList.remove("hidden"); document.body.style.overflow = "hidden"; document.body.classList.add("counter-on");
+  $("cCamHint").textContent = running ? "" : "اضغط «شغّل الكاميرا» أول مرة";
+  try { await document.documentElement.requestFullscreen?.(); } catch {}
+  try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {}
+}
+function exitCounter() {
+  restoreMoved(); $("counter").classList.add("hidden"); document.body.style.overflow = ""; document.body.classList.remove("counter-on");
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch {}
+  try { wakeLock && wakeLock.release(); wakeLock = null; } catch {}
+  if (counterFromHome || (inApp && !document.body.classList.contains("app-mode"))) showHome();
+}
+$("counterBtn").onclick = enterCounter; $("counterBtn2").onclick = enterCounter;
+$("cExit").onclick = exitCounter;
+$("cFlip").onclick = () => $("cStaff").classList.toggle("flipped");
+$("cSign").onclick = () => { if (!running) { $("startCam").click(); return; } doTranslate(); };
+$("cMic").onclick = () => $("micBtn").click();
+new MutationObserver(() => { $("cMic").textContent = $("micBtn").textContent.includes("إيقاف") ? "⏹ إيقاف الاستماع" : "🎤 تكلّم"; })
+  .observe($("micBtn"), { childList: true, characterData: true, subtree: true });
+new MutationObserver(() => { const t = $("status").textContent.trim(); if (t) $("cStatus").textContent = t; if (running) $("cCamHint").textContent = ""; })
+  .observe($("status"), { childList: true, characterData: true, subtree: true });
+for (const p of COUNTER_PHRASES) {
+  const b = document.createElement("button"); b.type = "button"; b.textContent = p;
+  b.onclick = () => { addBubble("voice", p); showSignsFor(p); };
+  $("cQuick").appendChild(b);
+}
+document.addEventListener("visibilitychange", async () => {
+  if (document.visibilityState === "visible" && !$("counter").classList.contains("hidden") && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
+});
+
+/* ====================== التطبيق: التثبيت والشاشة الرئيسية ====================== */
+const isStandalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const params = new URLSearchParams(location.search);
+const inApp = isStandalone || params.has("app");
+function toast(t, ms = 6000) { const el = $("toast"); el.textContent = t; el.classList.remove("hidden"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add("hidden"), ms); }
+let installEvt = null;
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installEvt = e; $("installBtn").classList.remove("hidden"); });
+addEventListener("appinstalled", () => { $("installBtn").classList.add("hidden"); toast("تم تثبيت تواصل على جهازك ✅"); });
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+if (isIOS && !isStandalone) $("installBtn").classList.remove("hidden");
+$("installBtn").onclick = async () => {
+  if (installEvt) { installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("installBtn").classList.add("hidden"); }
+  else if (isIOS) toast("على الآيفون والآيباد: افتح الموقع في Safari، واضغط زر المشاركة ⬆️، ثم «إضافة إلى الشاشة الرئيسية».", 9000);
+  else toast("افتح الموقع في Google Chrome، ومن القائمة ⋮ اختر «تثبيت التطبيق».", 8000);
+};
+if (isStandalone) $("installBtn").classList.add("hidden");
+function goTranslate() {
+  $("appHome").classList.add("hidden"); if (inApp) enterAppView();
+  document.querySelector('.tabs button[data-pane="pTranslate"]').click();
+  $("try").scrollIntoView({ behavior: "instant", block: "start" });
+  if (!running) setTimeout(() => $("startCam").click(), 300);
+}
+$("hTranslate").onclick = goTranslate;
+$("hCounter").onclick = enterCounter;
+$("hTeach").onclick = () => { $("appHome").classList.add("hidden"); if (inApp) enterAppView(); document.querySelector('.tabs button[data-pane="pTeach"]').click(); $("try").scrollIntoView({ block: "start" }); };
+$("hAbout").onclick = () => { $("appHome").classList.add("hidden"); document.body.classList.remove("app-mode"); window.scrollTo(0, 0); };
+$("logoHome")?.addEventListener("click", (e) => { if (inApp) { e.preventDefault(); showHome(); } });
+/* ====================== الوضع الليلي ====================== */
+function setTheme(t) { document.documentElement.dataset.theme = t; try { localStorage.setItem("tw_theme", t); } catch {}
+  document.querySelectorAll(".themeBtn").forEach(b => b.textContent = t === "dark" ? "☀️" : "🌙"); }
+document.querySelectorAll(".themeBtn").forEach(b => b.onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark"));
+setTheme(document.documentElement.dataset.theme || "light");
+
+/* ====================== وضع التطبيق ====================== */
+function showHome() { $("appHome").classList.remove("hidden"); }
+function enterAppView() { document.body.classList.add("app-mode"); window.scrollTo(0, 0); }
+$("abHome").onclick = showHome;
+$("hAsk").onclick = () => window.twAssistant?.open();
+$("hHelp").onclick = () => openOnboard(OB_MAIN);
+$("abHelp").onclick = () => openOnboard(OB_MAIN);
+$("cHelp").onclick = () => openOnboard(OB_COUNTER);
+
+/* ====================== الشرح التعريفي ====================== */
+const OB_MAIN = [
+  ["👋", "أهلًا في تواصل", "كاونتر ذكي يخلّي الأصم يخلص معاملته في الجهات الحكومية بنفسه، بدون مترجم."],
+  ["✋", "من الإشارة إلى صوت", "اضغط «ابدأ الإشارة» وسوّ الإشارة قدام الكاميرا. التطبيق يكتبها وينطقها بالعربي."],
+  ["🎤", "ومن الكلام إلى إشارة", "لما يتكلم الشخص السامع، يظهر كلامه نصًا، والمترجم الافتراضي يسوي الإشارة للأصم."],
+  ["🏥", "وضع الكاونتر", "للجهات الحكومية: تابلت عند الاستقبال، شاشته مقسومة نصين، جهة للأصم وجهة للموظف."],
+  ["💬", "عندك سؤال؟", "المساعد الذكي في الزاوية يجاوبك عن أي شي في التطبيق أو المشروع."]
+];
+const OB_COUNTER = [
+  ["🏥", "وضع الكاونتر", "حط التابلت على الكاونتر: النص الأيمن للأصم، والنص الأيسر للموظف."],
+  ["✋", "الأصم يأشر", "يضغط «ابدأ الإشارة» ويأشر. الكلمة تطلع للموظف بخط كبير وتُنطق بصوت."],
+  ["🎤", "الموظف يرد", "يضغط «تكلّم» أو يختار ردًا جاهزًا. كلامه يطلع للأصم مكتوب، ومعه الإشارة إذا كانت مسجلة."],
+  ["↕️", "التابلت مسطّح؟", "اضغط «اقلب جهة الموظف» عشان يقرأ الموظف من جهته."]
+];
+let obSlides = OB_MAIN, obI = 0;
+function renderOb() {
+  const [em, t, p] = obSlides[obI];
+  $("obEm").textContent = em; $("obTitle").textContent = t; $("obText").textContent = p;
+  $("obDots").innerHTML = obSlides.map((_, i) => `<i class="${i === obI ? "on" : ""}"></i>`).join("");
+  $("obNext").textContent = obI === obSlides.length - 1 ? "ابدأ ✓" : "التالي";
+  const ob = document.querySelector("#onboard .ob"); ob.classList.remove("fadein"); void ob.offsetWidth; ob.classList.add("fadein");
+}
+function openOnboard(sl) { obSlides = sl; obI = 0; renderOb(); $("onboard").classList.remove("hidden"); }
+function closeOnboard() { $("onboard").classList.add("hidden"); try { localStorage.setItem("tw_onboarded", "1"); } catch {} }
+$("obNext").onclick = () => { if (obI < obSlides.length - 1) { obI++; renderOb(); } else closeOnboard(); };
+$("obSkip").onclick = closeOnboard;
+
+if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+
+if ($("sliders")) buildSim(); buildCost(); buildVideo(); loadDefaults();
+$("heroCounter")?.addEventListener("click", enterCounter);
+if (params.get("counter")) setTimeout(enterCounter, 200);
+else if (params.get("translate")) setTimeout(goTranslate, 200);
+else if (inApp) showHome();
+if (inApp) { let seen = null; try { seen = localStorage.getItem("tw_onboarded"); } catch {} if (!seen) setTimeout(() => openOnboard(OB_MAIN), 500); }
 </script>
 <script src="assistant.js"></script>
 </body>
