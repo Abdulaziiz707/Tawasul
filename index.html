@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="تواصل">
-<script>try{var q=new URLSearchParams(location.search);if(q.get("admin")==="1")localStorage.setItem("tw_admin","1");if(q.get("admin")==="0")localStorage.removeItem("tw_admin");if(localStorage.getItem("tw_admin")!=="1")document.documentElement.classList.add("public-mode");}catch(e){document.documentElement.classList.add("public-mode")}
+<script>try{var q=new URLSearchParams(location.search);if(q.get("admin")==="1"&&localStorage.getItem("tw_admin")!=="1")window.__askPin=true;if(q.get("admin")==="0")localStorage.removeItem("tw_admin");if(localStorage.getItem("tw_admin")!=="1")document.documentElement.classList.add("public-mode");}catch(e){document.documentElement.classList.add("public-mode")}
 try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -681,6 +681,15 @@ try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: 
       <button class="btn ghost" id="obSkip">تخطّي</button>
       <button class="btn primary" id="obNext">التالي</button>
     </div>
+  </div>
+</div>
+<div id="pinModal" class="cmodal hidden" role="dialog" aria-label="رمز وضع الفريق">
+  <div class="cbox" style="width:min(360px,100%);text-align:center">
+    <div class="chd"><b>🛠 وضع الفريق</b><button class="x" data-close>✕</button></div>
+    <p class="small">اكتب الرمز السري للدخول.</p>
+    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="width:100%;font:inherit;font-size:26px;letter-spacing:8px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)">
+    <div id="pinErr" class="small" style="color:#dc2626;min-height:22px;margin-top:6px"></div>
+    <button class="btn primary" id="pinOk" style="width:100%">دخول</button>
   </div>
 </div>
 <a class="adminbadge admin-only" href="?admin=0" title="اضغط للخروج من وضع الفريق">🛠 وضع الفريق · خروج</a>
@@ -1676,6 +1685,25 @@ $("hHelp").onclick = () => openOnboard(OB_MAIN);
 $("abHelp").onclick = () => openOnboard(OB_MAIN);
 $("cHelp").onclick = () => openOnboard(OB_COUNTER);
 window.twCounter = { renderQuick, AGENCIES };
+
+/* وضع الفريق: يحتاج رمز سري */
+const PIN_HASH = "d0e159b1d06744f8c30730b9bc9638c938195011f0eaa671bc0fd2ad953046b2";
+async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
+function cleanAdminParam() { const u = new URL(location.href); u.searchParams.delete("admin"); history.replaceState(null, "", u); }
+if (window.__askPin) {
+  $("pinModal").classList.remove("hidden"); setTimeout(() => $("pinInput").focus(), 100);
+  let tries = 0;
+  const check = async () => {
+    if (tries >= 5) { $("pinErr").textContent = "محاولات كثيرة. حدّث الصفحة وجرّب بعدين."; return; }
+    tries++;
+    if (await sha256("tawasul:" + $("pinInput").value.trim()) === PIN_HASH) {
+      localStorage.setItem("tw_admin", "1"); cleanAdminParam(); location.reload();
+    } else { $("pinErr").textContent = "الرمز غلط"; $("pinInput").value = ""; $("pinInput").focus(); }
+  };
+  $("pinOk").onclick = check;
+  $("pinInput").addEventListener("keydown", (e) => { if (e.key === "Enter") check(); });
+  $("pinModal").addEventListener("click", (e) => { if (e.target === $("pinModal") || e.target.closest("[data-close]")) cleanAdminParam(); });
+} else if (new URLSearchParams(location.search).has("admin")) cleanAdminParam();
 
 /* ====================== الشرح التعريفي ====================== */
 const OB_MAIN = [
