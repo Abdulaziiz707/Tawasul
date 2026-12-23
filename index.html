@@ -1520,7 +1520,7 @@ function buildVideo() {
   const m = u.match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{6,})/);
   $("videoBox").innerHTML = m
     ? `<iframe src="https://www.youtube.com/embed/${m[1]}" allow="accelerometer; encrypted-media; picture-in-picture" allowfullscreen title="الفيديو التوضيحي"></iframe>`
-    : `<video src="${u}" controls preload="metadata" poster="poster.jpg"></video>`;
+    : `<video src="${u}" controls preload="metadata" poster="tawasul_cover.jpg"></video>`;
 }
 if (CONFIG.team) $("teamNames").textContent = "· " + CONFIG.team;
 
