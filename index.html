@@ -2,6 +2,9 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
+<!-- © 2026 عبدالعزيز مفرح محمد عسيري — مشروع تواصل. جميع الحقوق محفوظة. -->
+<meta name="author" content="عبدالعزيز مفرح محمد عسيري">
+<meta name="copyright" content="© 2026 عبدالعزيز مفرح محمد عسيري">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>تواصل | كاونتر ذكي لترجمة لغة الإشارة</title>
 <meta name="description" content="تواصل: كاونتر ذكي في الجهات الحكومية يترجم لغة الإشارة إلى نص وصوت عربي، ويحوّل كلام الموظف إلى نص وإشارة.">
@@ -12,7 +15,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="تواصل">
-<script>try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
+<script>try{var q=new URLSearchParams(location.search);if(q.get("admin")==="1")localStorage.setItem("tw_admin","1");if(q.get("admin")==="0")localStorage.removeItem("tw_admin");if(localStorage.getItem("tw_admin")!=="1")document.documentElement.classList.add("public-mode");}catch(e){document.documentElement.classList.add("public-mode")}
+try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t;}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
@@ -139,6 +143,31 @@
   .clog{display:flex;flex-direction:column;gap:6px;font-size:15px}
   .clog div{padding:6px 12px;border-radius:12px;background:rgba(128,128,128,.12)}
   .clog div.s{background:var(--brand-soft)}
+  html.public-mode .tabs button[data-pane="pTeach"], html.public-mode .tabs button[data-pane="pTest"],
+  html.public-mode #pTeach, html.public-mode #pTest, html.public-mode #hTeach, html.public-mode .admin-only{display:none!important}
+  html.public-mode .tabs{display:none!important}
+  html:not(.public-mode) .public-only{display:none!important}
+  .vocabbox{margin-top:14px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+  .vocabbox .chips{justify-content:center;margin:8px 0}
+  .vocabbox .chips span{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px}
+  .soon{color:var(--muted);font-size:14px}
+  .adminbadge{position:fixed;bottom:14px;left:14px;z-index:90;background:#f59e0b;color:#1b1416;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
+  .cmodal{position:fixed;inset:0;z-index:120;background:rgba(5,12,14,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+  .cmodal.hidden{display:none}
+  .cbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .chd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+  .chd .x{border:0;background:none;font-size:20px;cursor:pointer;color:var(--muted)}
+  .agrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 14px}
+  .agrid button{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px 6px;font:inherit;font-size:14px;cursor:pointer}
+  .agrid button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:700}
+  .cbox textarea{width:100%;font:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink);margin-top:6px}
+  .chk{display:flex;gap:8px;align-items:center;margin-top:8px;font-size:14px}
+  .cstat{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:14px}
+  .sumbody{display:flex;flex-direction:column;gap:6px;font-size:15px;max-height:50vh;overflow:auto}
+  .sumbody div{padding:6px 12px;border-radius:10px;background:rgba(128,128,128,.12)}
+  .sumbody div.s{background:var(--brand-soft)}
+  .sumbody time{color:var(--muted);font-size:12px;margin-inline-start:6px}
+  @media (max-width:700px){.cbar{flex-wrap:wrap}.cbar .sp{display:none}.agrid{grid-template-columns:repeat(2,1fr)}}
   /* ===== شاشة التطبيق الرئيسية ===== */
   .apphome{position:fixed;inset:0;z-index:90;background:linear-gradient(160deg,#2a7d75,#1b4f53);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;gap:18px;text-align:center}
   .apphome img{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
@@ -317,7 +346,11 @@
             </div>
           </div>
           <div class="chat" id="chat"></div>
-          <p class="small" id="vocab"></p>
+          <div class="vocabbox">
+            <b>الكلمات المتاحة حاليًا</b>
+            <div class="chips" id="vocab"></div>
+            <div class="soon">🚧 نطوّر باستمرار: كلمات أكثر، وحزم خاصة لكل جهة، وجمل كاملة بلغة الإشارة السعودية.</div>
+          </div>
         </div>
 
         <!-- تعليم -->
@@ -544,15 +577,19 @@
   <div class="wrap">
     <div><b style="color:#fff">فريق مشروع تواصل</b> <span id="teamNames"></span></div>
     <div>بُني النموذج باستخدام MediaPipe Hand Landmarker وواجهة الكلام في المتصفح.</div>
-    <div style="margin-top:8px">© 2026 فريق مشروع تواصل. جميع الحقوق محفوظة.</div>
+    <div style="margin-top:6px"><a href="privacy.html" style="color:inherit">سياسة الخصوصية</a></div>
+    <div style="margin-top:8px">© 2026 عبدالعزيز مفرح محمد عسيري. فكرة وتصميم وبرمجة مشروع «تواصل» محفوظة لصاحبها. يُمنع النسخ أو إعادة الاستخدام التجاري بدون إذن.</div>
   </div>
 </footer>
 
 <!-- ============ وضع الكاونتر ============ -->
 <div id="counter" class="counter hidden">
   <div class="cbar">
-    <b>تواصل · وضع الكاونتر</b>
+    <b>تواصل · <span id="cAgencyName">وضع الكاونتر</span></b>
     <span class="sp" id="cStatus">ضع التابلت على الكاونتر: جهة للأصم وجهة للموظف.</span>
+    <button class="btn ghost" id="cNew" title="امسح المحادثة وابدأ مع مراجع جديد">👤 مراجع جديد</button>
+    <button class="btn ghost" id="cSum">📝 ملخص</button>
+    <button class="btn ghost" id="cSet">⚙ الإعدادات</button>
     <button class="btn ghost" id="cHelp">؟ شرح</button>
     <button class="btn ghost" id="cFlip" title="لما يكون التابلت مسطّح بين الشخصين">↕ اقلب جهة الموظف</button>
     <button class="btn ghost" id="cExit">✕ خروج</button>
@@ -578,6 +615,35 @@
       <div class="small">المحادثة:</div>
       <div class="clog" id="cLog"></div>
     </section>
+  </div>
+</div>
+
+<!-- ============ نوافذ الكاونتر ============ -->
+<div id="cSetModal" class="cmodal hidden" role="dialog" aria-label="إعدادات الكاونتر">
+  <div class="cbox">
+    <div class="chd"><b>⚙ إعدادات الكاونتر</b><button class="x" data-close>✕</button></div>
+    <div class="small">١. اختر الجهة: تتغير الردود الجاهزة، والتعرف يركّز على كلمات الجهة (أدق).</div>
+    <div class="agrid" id="agGrid"></div>
+    <label class="small" for="phrasesBox">٢. الردود الجاهزة للموظف (كل رد في سطر، وتقدر تعدّلها):</label>
+    <textarea id="phrasesBox" rows="7"></textarea>
+    <div class="small" id="agWords"></div>
+    <label class="chk"><input type="checkbox" id="agFocus"> ركّز التعرف على كلمات هذه الجهة فقط</label>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn primary" id="phrasesSave">حفظ</button>
+      <button class="btn ghost" id="phrasesReset">رجّع الردود الافتراضية</button>
+    </div>
+    <div class="cstat" id="cStats"></div>
+  </div>
+</div>
+<div id="cSumModal" class="cmodal hidden" role="dialog" aria-label="ملخص المحادثة">
+  <div class="cbox">
+    <div class="chd"><b>📝 ملخص المحادثة</b><button class="x" data-close>✕</button></div>
+    <div id="sumBody" class="sumbody"></div>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn primary" id="sumCopy">📋 نسخ</button>
+      <button class="btn ghost" id="sumPrint">🖨 طباعة</button>
+    </div>
+    <div class="small" style="margin-top:8px">الملخص يبقى على هذا الجهاز فقط، ويُمسح لما تضغط «مراجع جديد».</div>
   </div>
 </div>
 
@@ -617,15 +683,18 @@
     </div>
   </div>
 </div>
+<a class="adminbadge admin-only" href="?admin=0" title="اضغط للخروج من وضع الفريق">🛠 وضع الفريق · خروج</a>
 <div id="toast" class="toast hidden"></div>
 
 <script>
+// Copyright 2026 عبدالعزيز مفرح محمد عسيري — مشروع تواصل. جميع الحقوق محفوظة.
+// Author: عبدالعزيز مفرح محمد عسيري
 /* =========================================================
    الإعدادات: عدّل هذه القيم فقط
    ========================================================= */
 const CONFIG = {
   team: "عبدالعزيز مفرح محمد عسيري",                 // أسماء الفريق، مثال: "فلان · فلان · فلان"
-  videoUrl: "tawasul_video.mp4", // اسم ملف الفيديو في المستودع، أو رابط يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
+  videoUrl: "tawasul_story.mp4", // اسم ملف الفيديو في المستودع، أو رابط يوتيوب، مثال: "https://www.youtube.com/watch?v=XXXX"
   words: ["السلام عليكم","شكرًا","نعم","لا","أحتاج مساعدة","مستشفى","طبيب","دواء","ألم","ماء"],
   costs: [                  // [البند, العدد, سعر الوحدة بالريال] — تقديرية
     ["تابلت 10 إنش فيه كاميرا", 1, 1100],
@@ -646,7 +715,10 @@ const CONFIG = {
 </script>
 
 <script type="module">
+// Copyright 2026 عبدالعزيز مفرح محمد عسيري — مشروع تواصل. جميع الحقوق محفوظة.
+// Author: عبدالعزيز مفرح محمد عسيري
 /* ====================== أدوات عامة ====================== */
+const isPublic = document.documentElement.classList.contains("public-mode");   // نسخة الزوار: بدون أدوات الفريق
 const $ = (id) => document.getElementById(id);
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
@@ -713,7 +785,7 @@ function refreshWords() {
   const cnt = {}; for (const s of samples) cnt[s.w] = (cnt[s.w] || 0) + 1;
   $("counts").innerHTML = words.map(w => `<span class="${(cnt[w]||0) >= 8 ? "ok" : ""}">${w}: ${cnt[w] || 0}</span>`).join("");
   const trained = words.filter(w => cnt[w] > 0);
-  $("vocab").textContent = trained.length ? `الكلمات المدرّبة (${trained.length}): ${trained.join("، ")}` : "لا توجد عينات مدرّبة بعد. افتح «تعليم الإشارات» وسجّل عينات.";
+  $("vocab").innerHTML = trained.length ? trained.map(w => `<span>${w}</span>`).join("") : `<span>جاري تجهيز الكلمات…</span>`;
   $("vocabCount").textContent = `${trained.length || words.length} كلمات`;
 }
 
@@ -757,9 +829,12 @@ function computeThreshold() {
   }).filter(isFinite).sort((a, b) => a - b);
   threshold = nn.length ? nn[Math.floor(nn.length / 2)] * 2.5 : Infinity;
 }
+let focusWords = null;   // كلمات الجهة المختارة (لما يكون التركيز مفعّل)
 function classify(vec) {
   if (!samples.length) return null;
-  const ds = samples.map(s => ({ w: s.w, d: dist(vec, s.v) })).sort((a, b) => a.d - b.d);
+  let pool = samples;
+  if (focusWords) { const f = samples.filter(s => focusWords.has(s.w)); if (new Set(f.map(s => s.w)).size >= 2) pool = f; }
+  const ds = pool.map(s => ({ w: s.w, d: dist(vec, s.v) })).sort((a, b) => a.d - b.d);
   const k = Math.min(5, ds.length);
   const score = {};
   for (let i = 0; i < k; i++) score[ds[i].w] = (score[ds[i].w] || 0) + 1 / (ds[i].d + 1e-3);
@@ -874,7 +949,7 @@ function showChoices(list) {
   }
 }
 async function doTranslate() {
-  if (!samples.length) { setStatus("لا توجد عينات مدرّبة. سجّل عينات من تبويب «تعليم الإشارات» أو استورد ملف العينات."); return; }
+  if (!samples.length) { setStatus(isPublic ? "جاري تحميل الكلمات… حدّث الصفحة لو طوّل." : "لا توجد عينات مدرّبة. سجّل عينات من تبويب «تعليم الإشارات» أو استورد ملف العينات."); return; }
   $("choices").innerHTML = "";
   const vec = await captureSign(); if (!vec) return;
   const r = classify(vec);
@@ -1439,13 +1514,29 @@ document.querySelectorAll(".try-now").forEach(a => a.addEventListener("click", (
 }));
 
 /* ====================== وضع الكاونتر ====================== */
-const COUNTER_PHRASES = ["أهلًا، كيف أقدر أساعدك؟", "أحجز لك عند طبيب؟", "لحظة من فضلك", "تفضّل استريح", "وش تحتاج؟", "عندك ألم؟", "هذا الدواء حقك", "شكرًا لك"];
+/* الجهات: لكل جهة ردود جاهزة وكلمات يركّز عليها التعرف */
+const AGENCIES = {
+  general:  { name: "عام", icon: "🏢", phrases: ["أهلًا، كيف أقدر أساعدك؟", "لحظة من فضلك", "تفضّل استريح", "وش تحتاج؟", "عطني الهوية لو سمحت", "وقّع هنا", "خلصت المعاملة", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "ماء"] },
+  civil:    { name: "الأحوال المدنية", icon: "🪪", phrases: ["أهلًا، كيف أقدر أساعدك؟", "تبي تجدد الهوية؟", "عطني الهوية لو سمحت", "عندك موعد؟", "نحتاج صورة شخصية", "وقّع هنا", "الهوية الجديدة تجيك برسالة", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "هوية", "تجديد", "موعد", "صورة", "توقيع"] },
+  passports:{ name: "الجوازات", icon: "🛂", phrases: ["أهلًا، كيف أقدر أساعدك؟", "تبي تصدر جواز؟", "عطني الجواز القديم", "عندك موعد؟", "ادفع الرسوم من أبشر", "لحظة من فضلك", "الجواز جاهز بعد أيام", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "جواز", "سفر", "موعد", "رسوم"] },
+  hospital: { name: "المستشفى", icon: "🏥", phrases: ["أهلًا، كيف أقدر أساعدك؟", "أحجز لك عند طبيب؟", "لحظة من فضلك", "تفضّل استريح", "وش تحتاج؟", "عندك ألم؟", "هذا الدواء حقك", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "مستشفى", "طبيب", "دواء", "ألم", "ماء"] },
+  city:     { name: "البلدية", icon: "🏛️", phrases: ["أهلًا، كيف أقدر أساعدك؟", "تبي رخصة؟", "عطني رقم الطلب", "قدّم الطلب من بلدي", "لحظة من فضلك", "نحتاج صك الملكية", "خلصت المعاملة", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "رخصة", "طلب", "بيت"] },
+  bank:     { name: "البنك", icon: "🏦", phrases: ["أهلًا، كيف أقدر أساعدك؟", "تبي تفتح حساب؟", "عطني الهوية لو سمحت", "البطاقة تجيك خلال أيام", "اكتب رقمك السري هنا", "لحظة من فضلك", "خلصت المعاملة", "شكرًا لك"], words: ["السلام عليكم", "شكرًا", "نعم", "لا", "أحتاج مساعدة", "حساب", "بطاقة", "فلوس"] }
+};
+let agency = store.get("tw_agency", "hospital");
+if (!AGENCIES[agency]) agency = "hospital";
+const getPhrases = (a) => store.get("tw_phrases_" + a, null) || AGENCIES[a].phrases;
+let sumLog = [];
+const todayKey = () => "tw_stats_" + new Date().toISOString().slice(0, 10);
+function bumpVisitor() { store.set(todayKey(), (store.get(todayKey(), 0) || 0) + 1); }
 let moved = [], wakeLock = null, counterFromHome = false;
 function moveInto(node, slot) { const ph = document.createComment("slot"); node.parentNode.insertBefore(ph, node); slot.appendChild(node); moved.push([node, ph]); }
 function restoreMoved() { for (const [n, ph] of moved.reverse()) { ph.parentNode.insertBefore(n, ph); ph.remove(); } moved = []; }
 function flash(el, text) { el.textContent = text; el.classList.remove("pulse"); void el.offsetWidth; el.classList.add("pulse"); }
 function counterOnBubble(kind, text) {
   const log = $("cLog"); if (!log) return;
+  if (!sumLog.length) bumpVisitor();
+  sumLog.push({ kind, text, t: new Date() });
   const d = document.createElement("div"); d.className = kind === "sign" ? "s" : "";
   d.textContent = (kind === "sign" ? "🧏 " : "🧑‍💼 ") + text; log.prepend(d);
   if (kind === "sign") flash($("cToStaff"), text); else flash($("cToDeaf"), text);
@@ -1477,11 +1568,68 @@ new MutationObserver(() => { $("cMic").textContent = $("micBtn").textContent.inc
   .observe($("micBtn"), { childList: true, characterData: true, subtree: true });
 new MutationObserver(() => { const t = $("status").textContent.trim(); if (t) $("cStatus").textContent = t; if (running) $("cCamHint").textContent = ""; })
   .observe($("status"), { childList: true, characterData: true, subtree: true });
-for (const p of COUNTER_PHRASES) {
-  const b = document.createElement("button"); b.type = "button"; b.textContent = p;
-  b.onclick = () => { addBubble("voice", p); showSignsFor(p); };
-  $("cQuick").appendChild(b);
+function renderQuick() {
+  $("cQuick").innerHTML = "";
+  for (const p of getPhrases(agency)) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = p;
+    b.onclick = () => { addBubble("voice", p); showSignsFor(p); };
+    $("cQuick").appendChild(b);
+  }
+  $("cAgencyName").textContent = AGENCIES[agency].icon + " " + AGENCIES[agency].name;
+  focusWords = store.get("tw_focus", false) ? new Set(AGENCIES[agency].words) : null;
 }
+let agDraft = agency;
+function renderSettings() {
+  $("agGrid").innerHTML = "";
+  for (const [k, a] of Object.entries(AGENCIES)) {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = a.icon + " " + a.name;
+    if (k === agDraft) b.classList.add("on");
+    b.onclick = () => { agDraft = k; renderSettings(); };
+    $("agGrid").appendChild(b);
+  }
+  $("phrasesBox").value = getPhrases(agDraft).join("\n");
+  const trained = new Set(samples.map(s => s.w));
+  const ws = AGENCIES[agDraft].words;
+  $("agWords").innerHTML = "كلمات الجهة: " + ws.map(w => trained.has(w) ? `<b>${w} ✓</b>` : `<span style="opacity:.55">${w}</span>`).join("، ") + (isPublic ? "<br>(✓ = متاحة الحين، والباقي نضيفه قريبًا)" : "<br>(✓ = مسجلة. الكلمات الباهتة سجّلها من «تعليم الإشارات»)");
+  $("agFocus").checked = !!store.get("tw_focus", false);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10); return store.get("tw_stats_" + d, 0) || 0; });
+  $("cStats").textContent = `👥 خدم الكاونتر اليوم: ${days[0]} مراجع · آخر 7 أيام: ${days.reduce((a, b) => a + b, 0)} مراجع (بدون أي بيانات شخصية)`;
+}
+function openModal(id) { $(id).classList.remove("hidden"); }
+document.querySelectorAll(".cmodal").forEach(m => {
+  m.addEventListener("click", (e) => { if (e.target === m || e.target.closest("[data-close]")) m.classList.add("hidden"); });
+});
+$("cSet").onclick = () => { agDraft = agency; renderSettings(); openModal("cSetModal"); };
+$("phrasesSave").onclick = () => {
+  const lines = $("phrasesBox").value.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 16);
+  agency = agDraft; store.set("tw_agency", agency);
+  const def = AGENCIES[agency].phrases;
+  if (lines.length && lines.join("|") !== def.join("|")) store.set("tw_phrases_" + agency, lines); else localStorage.removeItem("tw_phrases_" + agency);
+  store.set("tw_focus", $("agFocus").checked);
+  renderQuick(); $("cSetModal").classList.add("hidden"); toast("تم الحفظ ✓", 2500);
+};
+$("phrasesReset").onclick = () => { localStorage.removeItem("tw_phrases_" + agDraft); renderSettings(); };
+const fmtT = (d) => d.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+function sumText() {
+  return `ملخص محادثة · ${AGENCIES[agency].name} · ${new Date().toLocaleDateString("ar-SA")}\n` +
+    sumLog.map(e => `${fmtT(e.t)}  ${e.kind === "sign" ? "المراجع (إشارة)" : "الموظف"}: ${e.text}`).join("\n");
+}
+$("cSum").onclick = () => {
+  $("sumBody").innerHTML = sumLog.length ? sumLog.map(e => `<div class="${e.kind === "sign" ? "s" : ""}">${e.kind === "sign" ? "🧏 المراجع" : "🧑‍💼 الموظف"}: ${e.text.replace(/</g, "&lt;")}<time>${fmtT(e.t)}</time></div>`).join("") : `<div>ما فيه محادثة للحين.</div>`;
+  openModal("cSumModal");
+};
+$("sumCopy").onclick = async () => { try { await navigator.clipboard.writeText(sumText()); toast("انتسخ الملخص ✓", 2500); } catch { toast("ما قدرت أنسخ، جرّب الطباعة", 3000); } };
+$("sumPrint").onclick = () => {
+  const w = window.open("", "_blank"); if (!w) return;
+  w.document.write(`<html dir="rtl"><head><meta charset="utf-8"><title>ملخص المحادثة</title></head><body style="font-family:sans-serif;padding:24px;line-height:1.9"><h2>تواصل · ملخص المحادثة</h2><pre style="font:inherit;white-space:pre-wrap">${sumText().replace(/</g, "&lt;")}</pre></body></html>`);
+  w.document.close(); w.focus(); w.print();
+};
+$("cNew").onclick = () => {
+  sumLog = []; $("cLog").innerHTML = "";
+  $("cToDeaf").textContent = "كلام الموظف يظهر هنا"; $("cToStaff").textContent = "إشارة الأصم تظهر هنا مكتوبة وتُنطق";
+  toast("جاهز لمراجع جديد ✓", 2000);
+};
+renderQuick();
 document.addEventListener("visibilitychange", async () => {
   if (document.visibilityState === "visible" && !$("counter").classList.contains("hidden") && !wakeLock) { try { wakeLock = await navigator.wakeLock?.request("screen"); } catch {} }
 });
@@ -1527,6 +1675,7 @@ $("hAsk").onclick = () => window.twAssistant?.open();
 $("hHelp").onclick = () => openOnboard(OB_MAIN);
 $("abHelp").onclick = () => openOnboard(OB_MAIN);
 $("cHelp").onclick = () => openOnboard(OB_COUNTER);
+window.twCounter = { renderQuick, AGENCIES };
 
 /* ====================== الشرح التعريفي ====================== */
 const OB_MAIN = [

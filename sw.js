@@ -1,6 +1,7 @@
+/* © 2026 عبدالعزيز مفرح محمد عسيري — مشروع تواصل. جميع الحقوق محفوظة. */
 /* تواصل: يخلي التطبيق يشتغل بدون إنترنت بعد أول فتح */
-const VERSION = "tawasul-v3";
-const CORE = ["./", "./index.html", "./assistant.js", "./manifest.json", "./icon-192.png", "./icon-512.png",
+const VERSION = "tawasul-v4";
+const CORE = ["./", "./index.html", "./privacy.html", "./assistant.js", "./manifest.json", "./icon-192.png", "./icon-512.png",
   "./icon-maskable-512.png", "./apple-touch-icon.png", "./poster.jpg", "./samples.json", "./results.json"];
 const CDN = ["cdn.jsdelivr.net", "storage.googleapis.com", "fonts.googleapis.com", "fonts.gstatic.com"];
 
