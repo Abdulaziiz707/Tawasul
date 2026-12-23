@@ -399,7 +399,7 @@
 <section id="videoSec" style="background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
   <div class="wrap">
     <h2>الفيديو التوضيحي</h2>
-    <p class="lead">دقيقة ونص: المشكلة، وكيف يشتغل الكاونتر، ووين يتركّب، والتكلفة.</p>
+    <p class="lead">دقيقة و40 ثانية: قصة أحمد في الأحوال المدنية مع كاونتر تواصل، وبعدها وين يتركّب، والنموذج، والنتائج، والتكلفة.</p>
     <div class="video-box" id="videoBox">سيُضاف الفيديو التوضيحي هنا</div>
   </div>
 </section>
@@ -1033,8 +1033,8 @@ function sampleHand(hd, u) {     // u من 0 إلى 1
 /* شكل اليد وهي مرتاحة جنب الجسم */
 const REST_HAND = [[0,0],[-.3,.22],[-.42,.48],[-.46,.7],[-.47,.88],[-.2,.9],[-.22,1.22],[-.2,1.42],[-.17,1.58],[0,.98],[0,1.32],[.02,1.54],[.04,1.72],[.18,.92],[.2,1.24],[.22,1.43],[.23,1.58],[.34,.8],[.38,1.04],[.4,1.2],[.41,1.33]];
 function restPose(side) {
-  const sx = side ? AVW * 0.63 : AVW * 0.37, dir = side ? 1 : -1;
-  const wr = [sx, AVH * 0.76];
+  const sx = side ? AVW * 0.77 : AVW * 0.23, dir = side ? 1 : -1;
+  const wr = [sx, AVH * 1.12];
   const sc = 22;
   return REST_HAND.map(([x, y], j) => [wr[0] + x * sc * 0.55 * -dir, wr[1] + y * sc, 0.02 * j]);
 }
@@ -1134,75 +1134,73 @@ function drawArm(g, S, E, Wr) {
   limb(g, E, lerpP(E, Wr, 0.86), 26);
   jointDot(g, Wr, 10);
 }
+function handSize(P) { const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 1; return Math.max(pl * 1.3, 40); }
 function drawAvHand(g, P, side) {
   const accent = side ? "#f59e0b" : AV.glow;
   const sub = (a, b) => [a[0] - b[0], a[1] - b[1], (a[2] || 0) - (b[2] || 0)];
   const len3 = (a) => Math.hypot(a[0], a[1], a[2]) || 1e-6;
   const ang3 = (a, b) => Math.acos(Math.max(-1, Math.min(1, (a[0] * b[0] + a[1] * b[1] + a[2] * b[2]) / (len3(a) * len3(b)))));
   const pl = Math.hypot(P[9][0] - P[0][0], P[9][1] - P[0][1]) || 1;
-  const Q = P.map(p => [p[0], p[1], (p[2] || 0) * pl]);           // نقاط ثلاثية الأبعاد بنفس المقياس
-  // اتجاه الكف ودورانه
+  const Q = P.map(p => [p[0], p[1], (p[2] || 0) * pl]);
   let ux = P[9][0] - P[0][0], uy = P[9][1] - P[0][1]; const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
   const vx = -uy, vy = ux;
-  const ts = ((P[5][0] - P[17][0]) * vx + (P[5][1] - P[17][1]) * vy) >= 0 ? 1 : -1;   // جهة الإبهام
-  const L = Math.max(pl * 1.45, 44);                                    // طول الكف الظاهر
-  const pw = L * 0.82, ph = L * 0.92;
+  const ts = ((P[5][0] - P[17][0]) * vx + (P[5][1] - P[17][1]) * vy) >= 0 ? 1 : -1;
+  const L = handSize(P), pw = L * 0.8, ph = L * 0.86;
   const at = (a, b) => [P[0][0] + ux * a + vx * b, P[0][1] + uy * a + vy * b];
   const rot = (dx, dy, t) => [dx * Math.cos(t) - dy * Math.sin(t), dx * Math.sin(t) + dy * Math.cos(t)];
-  // ثني كل أصبع (0 مفرود ← 1 مقبوض) من التسجيل
   const curlOf = (f) => {
     const a = ang3(sub(Q[f[1]], Q[f[0]]), sub(Q[f[0]], Q[0]));
     const b = ang3(sub(Q[f[2]], Q[f[1]]), sub(Q[f[1]], Q[f[0]]));
     const c = ang3(sub(Q[f[3]], Q[f[2]]), sub(Q[f[2]], Q[f[1]]));
     return Math.max(0, Math.min(1, (a + b + c) / 3.6));
   };
-  const seg = (A, B, w, last) => {
-    g.lineCap = "round";
-    g.strokeStyle = AV.joint; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke();
-    const m0 = lerpP(A, B, 0.2), m1 = lerpP(A, B, 0.8);
-    g.strokeStyle = last ? "#ffffff" : AV.shellMid; g.lineWidth = w * 0.76; g.beginPath(); g.moveTo(m0[0], m0[1]); g.lineTo(m1[0], m1[1]); g.stroke();
-  };
-  // الأصابع الأربعة: تطلع من أعلى الكف بشكل مروحة، وطولها الظاهر حسب الثني
+  // نبني الأصابع كنقاط، بعدين نرسمها كقطعة وحدة ناعمة
+  const fingers = [];
   const F4 = [[5, 6, 7, 8], [9, 10, 11, 12], [13, 14, 15, 16], [17, 18, 19, 20]];
-  const across = [0.36, 0.12, -0.12, -0.36], spread = [-0.14, -0.04, 0.06, 0.17], lenK = [0.95, 1.05, 0.98, 0.78];
+  const across = [0.34, 0.11, -0.12, -0.34], spread = [-0.12, -0.03, 0.06, 0.15], lenK = [0.95, 1.05, 0.98, 0.78];
   F4.forEach((f, i) => {
-    const curl = curlOf(f), w = L * (i === 3 ? 0.15 : 0.175);
-    let base = at(ph * 0.94, across[i] * pw * ts);
-    let dir = rot(ux, uy, -spread[i] * ts);
-    const segs = [0.44, 0.3, 0.24].map(s => s * L * lenK[i]);
-    let cum = 0, A = base;
-    segs.forEach((sl, k) => {
+    const curl = curlOf(f), w = L * (i === 3 ? 0.17 : 0.195);
+    const dir = rot(ux, uy, -spread[i] * ts);
+    let A = at(ph * 0.86, across[i] * pw * ts); const pts = [A]; let cum = 0;
+    [0.42, 0.28, 0.23].forEach((s, k) => {
       cum += curl * [1.0, 1.35, 0.9][k];
-      const vis = sl * Math.max(0.18, Math.cos(Math.min(cum, 1.45)));    // المقبوض يقصر (يتجه للكف)
-      const B = [A[0] + dir[0] * vis, A[1] + dir[1] * vis];
-      seg(A, B, w * (1 - k * 0.1), k === 2);
-      A = B;
+      const vis = s * L * lenK[i] * Math.max(0.2, Math.cos(Math.min(cum, 1.42)));
+      A = [A[0] + dir[0] * vis, A[1] + dir[1] * vis]; pts.push(A);
     });
-    g.fillStyle = accent; g.beginPath(); g.arc(A[0], A[1], w * 0.25, 0, 7); g.fill();
+    fingers.push({ pts, w });
   });
-  // الكف
-  const c0 = at(0, 0), ang = Math.atan2(uy, ux);
-  g.save(); g.translate(c0[0], c0[1]); g.rotate(ang);
-  g.fillStyle = AV.joint; rrect(g, -L * 0.08, -pw / 2 - 3, ph + 6, pw + 6, L * 0.24); g.fill();
-  const gr = g.createLinearGradient(0, -pw / 2, 0, pw / 2); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, AV.shellMid);
-  g.fillStyle = gr; rrect(g, -L * 0.05, -pw / 2, ph, pw, L * 0.22); g.fill();
-  g.strokeStyle = AV.shellDark; g.lineWidth = 1.2; g.beginPath(); g.moveTo(ph * 0.72, -pw * 0.42); g.lineTo(ph * 0.72, pw * 0.42); g.stroke();
-  g.restore();
-  for (let i = 0; i < 4; i++) { const k = at(ph * 0.9, across[i] * pw * ts); g.fillStyle = AV.jointMid; g.beginPath(); g.arc(k[0], k[1], L * 0.06, 0, 7); g.fill(); }
-  const pc = at(ph * 0.45, 0); g.strokeStyle = accent; g.lineWidth = 2.5; g.beginPath(); g.arc(pc[0], pc[1], L * 0.15, 0, 7); g.stroke();
-  // الإبهام: يطلع من جنب الكف، باتجاهه الحقيقي من التسجيل
-  const tb = at(ph * 0.3, ts * pw * 0.5);
   let tdx = P[4][0] - P[1][0], tdy = P[4][1] - P[1][1]; const tl = Math.hypot(tdx, tdy) || 1; tdx /= tl; tdy /= tl;
-  const outward = rot(ux, uy, -ts * 0.9);
-  let td = [outward[0] * 0.45 + tdx * 0.55, outward[1] * 0.45 + tdy * 0.55]; const tdl = Math.hypot(td[0], td[1]) || 1; td = [td[0] / tdl, td[1] / tdl];
+  const out = rot(ux, uy, -ts * 0.95);
+  let td = [out[0] * 0.5 + tdx * 0.5, out[1] * 0.5 + tdy * 0.5]; const tdl = Math.hypot(td[0], td[1]) || 1; td = [td[0] / tdl, td[1] / tdl];
   const tcurl = curlOf([1, 2, 3, 4]);
-  let A = tb; const tw = L * 0.19;
-  [0.36, 0.3, 0.24].forEach((s, k) => {
-    const d2 = rot(td[0], td[1], ts * tcurl * 0.5 * (k + 1));
-    const B = [A[0] + d2[0] * s * L, A[1] + d2[1] * s * L];
-    seg(A, B, tw * (1 - k * 0.1), k === 2); A = B;
-  });
-  g.fillStyle = accent; g.beginPath(); g.arc(A[0], A[1], tw * 0.25, 0, 7); g.fill();
+  let A = at(ph * 0.28, ts * pw * 0.42); const tpts = [A];
+  [0.34, 0.28, 0.22].forEach((s, k) => { const d2 = rot(td[0], td[1], ts * tcurl * 0.45 * (k + 1)); A = [A[0] + d2[0] * s * L, A[1] + d2[1] * s * L]; tpts.push(A); });
+  const thumb = { pts: tpts, w: L * 0.21 };
+  const poly = (f, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = "round"; g.lineJoin = "round"; g.beginPath(); f.pts.forEach((p, k) => k ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); };
+  const palm = () => { const c0 = at(0, 0); g.save(); g.translate(c0[0], c0[1]); g.rotate(Math.atan2(uy, ux)); return g; };
+  const OUT = "#aeb9bf", FILL = "#f8fafb", SHADE = "#e3e8eb";
+  // ظل خفيف
+  g.save(); g.globalAlpha = 0.18; g.translate(3, 4);
+  fingers.forEach(f => poly(f, f.w + 2, "#000")); poly(thumb, thumb.w + 2, "#000");
+  palm(); g.fillStyle = "#000"; rrect(g, -L * 0.06, -pw / 2, ph, pw, L * 0.26); g.fill(); g.restore(); g.restore();
+  // الحواف، بعدين التعبئة (تطلع اليد قطعة وحدة)
+  fingers.forEach(f => poly(f, f.w + 3, OUT));
+  palm(); g.fillStyle = OUT; rrect(g, -L * 0.06 - 1.5, -pw / 2 - 1.5, ph + 3, pw + 3, L * 0.27); g.fill(); g.restore();
+  fingers.forEach(f => poly(f, f.w, FILL));
+  palm(); const gr = g.createLinearGradient(0, -pw / 2, 0, pw / 2); gr.addColorStop(0, "#ffffff"); gr.addColorStop(1, SHADE);
+  g.fillStyle = gr; rrect(g, -L * 0.06, -pw / 2, ph, pw, L * 0.26); g.fill(); g.restore();
+  // مفاصل خفيفة
+  g.strokeStyle = "#c9d2d7"; g.lineWidth = 1.3;
+  fingers.forEach(f => [1, 2].forEach(k => {
+    const p = f.pts[k], q = f.pts[k + 1] || p, a = Math.atan2(q[1] - p[1], q[0] - p[0]) + Math.PI / 2, r = f.w * 0.36;
+    g.beginPath(); g.moveTo(p[0] - Math.cos(a) * r, p[1] - Math.sin(a) * r); g.lineTo(p[0] + Math.cos(a) * r, p[1] + Math.sin(a) * r); g.stroke();
+  }));
+  // الإبهام قدام الكف
+  poly(thumb, thumb.w + 3, OUT); poly(thumb, thumb.w, FILL);
+  // لمسة الهوية: نقطة مضيئة في الكف وأطراف الأصابع
+  const pc = at(ph * 0.45, 0); g.fillStyle = accent; g.globalAlpha = 0.9; g.beginPath(); g.arc(pc[0], pc[1], L * 0.08, 0, 7); g.fill();
+  [...fingers, thumb].forEach(f => { const t = f.pts[f.pts.length - 1]; g.beginPath(); g.arc(t[0], t[1], f.w * 0.18, 0, 7); g.fill(); });
+  g.globalAlpha = 1;
 }
 function drawAvatarFrame(g, poses, tm, active) {
   g.setTransform(g.canvas.width / AVW, 0, 0, g.canvas.height / AVH, 0, 0);
@@ -1223,26 +1221,28 @@ function handCenter(P) { const ids = [0, 5, 9, 13, 17]; return [ids.reduce((s, i
 function handRadius(P) { const c = handCenter(P); return Math.max(...P.map(p => Math.hypot(p[0] - c[0], p[1] - c[1]))); }
 function shiftHand(P, dx, dy) { return P.map(p => [p[0] + dx, p[1] + dy, p[2]]); }
 function declutter(poses) {
-  const face = [AVW / 2, AVH * 0.29 + AVH * 0.15 * 0.1], faceR = AVH * 0.15 * 1.05;
-  for (let side = 0; side < 2; side++) {          // بعيد عن الوجه
+  const hr = (P) => handSize(P) * 1.15;
+  const ctr = (P) => { const L = handSize(P); let ux = P[9][0] - P[0][0], uy = P[9][1] - P[0][1]; const l = Math.hypot(ux, uy) || 1; return [P[0][0] + ux / l * L * 0.75, P[0][1] + uy / l * L * 0.75]; };
+  const head = [AVW / 2, AVH * 0.29], headR = AVH * 0.15 * 1.02;
+  for (let side = 0; side < 2; side++) {
     const ps = poses[side]; if (!ps) continue;
-    const c = handCenter(ps.P), hr = handRadius(ps.P) * 0.75;
-    const need = faceR + hr * 0.8, dx = c[0] - face[0], dy = c[1] - face[1], d = Math.hypot(dx, dy) || 1;
-    if (d < need) {
-      const dir = side ? 1 : -1, push = need - d;
-      ps.P = shiftHand(ps.P, dir * push * 0.9, push * 0.45);
+    const c = ctr(ps.P), r = hr(ps.P), dx = c[0] - head[0], dy = c[1] - head[1], d = Math.hypot(dx, dy) || 1, need = headR + r * 0.85;
+    if (d < need) {           // نزيح اليد للجنب عن الرأس
+      const dir = side ? 1 : -1, tx = head[0] + dir * Math.sqrt(Math.max(0, need * need - dy * dy));
+      const mx = (dir > 0 ? Math.max(0, tx - c[0]) : Math.min(0, tx - c[0]));
+      ps.P = shiftHand(ps.P, mx, 0);
     }
   }
-  if (poses[0] && poses[1]) {                       // اليدين بعيدة عن بعض
-    const a = handCenter(poses[0].P), b = handCenter(poses[1].P);
-    const minD = (handRadius(poses[0].P) + handRadius(poses[1].P)) * 0.95;
-    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1;
-    if (d < minD) {
-      const push = (minD - d) / 2, ux = d > 1 ? dx / d : 1, uy = d > 1 ? dy / d : 0;
-      const sx = Math.abs(ux) < 0.35 ? (ux >= 0 ? 1 : -1) * 0.8 : ux;    // نفضّل الإبعاد للجنب
-      poses[0].P = shiftHand(poses[0].P, -sx * push, -uy * push * 0.5);
-      poses[1].P = shiftHand(poses[1].P, sx * push, uy * push * 0.5);
-    }
+  if (poses[0] && poses[1]) {
+    const a = ctr(poses[0].P), b = ctr(poses[1].P), minD = (hr(poses[0].P) + hr(poses[1].P)) * 0.9;
+    const d = Math.abs(b[0] - a[0]) < 1 ? 1 : Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d < minD) { const push = (minD - d) / 2, s = b[0] >= a[0] ? 1 : -1; poses[0].P = shiftHand(poses[0].P, -s * push, 0); poses[1].P = shiftHand(poses[1].P, s * push, 0); }
+  }
+  for (let side = 0; side < 2; side++) {     // داخل الإطار
+    const ps = poses[side]; if (!ps) continue;
+    const c = ctr(ps.P), r = hr(ps.P) * 0.8;
+    const mx = Math.max(r - c[0], Math.min(0, AVW - r - c[0])), my = Math.max(r * 0.9 - c[1], 0);
+    if (mx || my) ps.P = shiftHand(ps.P, mx, my);
   }
   return poses;
 }
