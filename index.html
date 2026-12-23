@@ -151,7 +151,11 @@ try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: 
   .vocabbox .chips{justify-content:center;margin:8px 0}
   .vocabbox .chips span{background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:5px 12px;font-weight:700;font-size:15px}
   .soon{color:var(--muted);font-size:14px}
-  .adminbadge{position:fixed;bottom:14px;left:14px;z-index:90;background:#f59e0b;color:#1b1416;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;text-decoration:none}
+  .adminbar{position:fixed;bottom:16px;right:16px;z-index:95;display:flex;gap:0;border-radius:999px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.3)}
+  .adminbar button{border:0;font:inherit;font-weight:700;cursor:pointer;padding:10px 16px;font-size:14px}
+  .adminbar .go{background:#f59e0b;color:#1b1416}
+  .adminbar .out{background:#1b1416;color:#fbbf24;padding:10px 12px}
+  body.counter-on .adminbar{display:none!important}
   .cmodal{position:fixed;inset:0;z-index:120;background:rgba(5,12,14,.6);display:flex;align-items:center;justify-content:center;padding:16px}
   .cmodal.hidden{display:none}
   .cbox{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;width:min(620px,100%);max-height:92vh;overflow:auto;padding:18px 20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
@@ -692,7 +696,10 @@ try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: 
     <button class="btn primary" id="pinOk" style="width:100%">دخول</button>
   </div>
 </div>
-<a class="adminbadge admin-only" href="?admin=0" title="اضغط للخروج من وضع الفريق">🛠 وضع الفريق · خروج</a>
+<div class="adminbar admin-only">
+  <button class="go" id="adminGo" title="افتح أدوات الفريق: تعليم الإشارات واختبار الدقة">🛠 أدوات الفريق</button>
+  <button class="out" id="adminOut" title="اقفل وضع الفريق">✕ قفل</button>
+</div>
 <div id="toast" class="toast hidden"></div>
 
 <script>
@@ -1687,6 +1694,12 @@ $("cHelp").onclick = () => openOnboard(OB_COUNTER);
 window.twCounter = { renderQuick, AGENCIES };
 
 /* وضع الفريق: يحتاج رمز سري */
+$("adminGo").onclick = () => {
+  $("appHome").classList.add("hidden"); if (inApp) enterAppView();
+  document.querySelector('.tabs button[data-pane="pTeach"]').click();
+  $("try").scrollIntoView({ behavior: "smooth", block: "start" });
+};
+$("adminOut").onclick = () => { if (confirm("تقفل وضع الفريق؟ (تحتاج الرمز عشان ترجع)")) { localStorage.removeItem("tw_admin"); location.reload(); } };
 const PIN_HASH = "d0e159b1d06744f8c30730b9bc9638c938195011f0eaa671bc0fd2ad953046b2";
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function cleanAdminParam() { const u = new URL(location.href); u.searchParams.delete("admin"); history.replaceState(null, "", u); }
