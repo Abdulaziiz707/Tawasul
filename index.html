@@ -834,7 +834,7 @@ try{var t=localStorage.getItem("tw_theme")||(matchMedia("(prefers-color-scheme: 
   <div class="cbox" style="width:min(360px,100%);text-align:center">
     <div class="chd"><b>🛠 وضع الفريق</b><button class="x" data-close>✕</button></div>
     <p class="small">اكتب الرمز السري للدخول.</p>
-    <input id="pinInput" type="password" inputmode="numeric" autocomplete="off" maxlength="12" style="width:100%;font:inherit;font-size:26px;letter-spacing:8px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)">
+    <input id="pinInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64" style="width:100%;font:inherit;font-size:20px;letter-spacing:2px;text-align:center;padding:10px;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)">
     <div id="pinErr" class="small" style="color:#dc2626;min-height:22px;margin-top:6px"></div>
     <button class="btn primary" id="pinOk" style="width:100%">دخول</button>
   </div>
@@ -2044,7 +2044,7 @@ $("adminGo").onclick = () => {
   $("try").scrollIntoView({ behavior: "smooth", block: "start" });
 };
 $("adminOut").onclick = () => { if (confirm("تقفل وضع الفريق؟ (تحتاج الرمز عشان ترجع)")) { localStorage.removeItem("tw_admin"); location.reload(); } };
-const PIN_HASH = "d0e159b1d06744f8c30730b9bc9638c938195011f0eaa671bc0fd2ad953046b2";
+const PIN_HASH = "ee2a1421e57cd2cbc678cf80e7b59807fd4760dc6fc2e6024563ccca0a084eeb";
 async function sha256(t) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join(""); }
 function cleanAdminParam() { const u = new URL(location.href); u.searchParams.delete("admin"); history.replaceState(null, "", u); }
 if (window.__askPin) {
